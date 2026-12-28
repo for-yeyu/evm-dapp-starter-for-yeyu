@@ -3,11 +3,11 @@
 The private `config` package exposes three TypeScript entry points through
 [package.json](package.json). Each application imports the entry for its runtime.
 
-| Import                                   | Consumer                                                  | Responsibility                                                                           |
-| ---------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`config/web/client`](src/web/client.ts) | [Web configuration](../../apps/web/src/configs/README.md) | Exposes the app name, environment and WalletConnect project ID to browser code           |
-| [`config/web/server`](src/web/server.ts) | [Next.js config](../../apps/web/next.config.ts)           | Validates the Web environment with Zod when the module loads                             |
-| [`config/api/server`](src/api/server.ts) | [API server](../../apps/api/src/server.ts)                | Validates the environment and converts the port to an integer before the listener starts |
+| Import                                   | Consumer                                                        | Responsibility                                                                    |
+| ---------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [`config/web/client`](src/web/client.ts) | [Web configuration](../../apps/web/src/shared/config/README.md) | Exposes the app name, environment and WalletConnect project ID to browser code    |
+| [`config/web/server`](src/web/server.ts) | [Next.js config](../../apps/web/next.config.ts)                 | Validates the Web environment with Zod when the module loads                      |
+| [`config/api/server`](src/api/server.ts) | [API config](../../apps/api/src/config/app.ts)                  | Validates the environment, listening port, CORS origins and optional service name |
 
 [env.ts](src/env.ts) reads `process.env`. [web/env.ts](src/web/env.ts) and
 [api/env.ts](src/api/env.ts) select the fields each application uses.

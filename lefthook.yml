@@ -1,7 +1,7 @@
 pre-commit:
   commands:
     typecheck:
-      run: vp run --filter ./apps/web typecheck && vp run --filter ./apps/api typecheck
+      run: vp run -r --if-present typecheck
     staged:
       run: vp staged
 

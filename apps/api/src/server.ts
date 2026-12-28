@@ -1,10 +1,45 @@
 import { serve } from '@hono/node-server'
-import { apiConfig } from 'config/api/server'
 import { honoApp } from './app.ts'
+import { appConfig } from './config/app.ts'
+import { logger } from './lib/logger/logger.ts'
 
-serve({
-  fetch: honoApp.fetch,
-  port: apiConfig.port,
+const server = serve(
+  {
+    fetch: honoApp.fetch,
+    port: appConfig.port,
+  },
+  (info) => {
+    logger.info(
+      {
+        port: info.port,
+        url: `http://localhost:${info.port}`,
+      },
+      'server started',
+    )
+  },
+)
+
+const shutdown = async (signal: NodeJS.Signals) => {
+  logger.info({ signal }, 'server shutting down')
+
+  await new Promise<void>((resolve, reject) => {
+    server.close((error) => {
+      if (error) {
+        reject(error)
+        return
+      }
+
+      resolve()
+    })
+  })
+
+  logger.info('server stopped')
+}
+
+process.once('SIGINT', () => {
+  void shutdown('SIGINT')
 })
 
-console.log(`API server listening on http://localhost:${apiConfig.port}`)
+process.once('SIGTERM', () => {
+  void shutdown('SIGTERM')
+})

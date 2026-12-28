@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "entry": ["apps/web/doctor.config.ts"],
+  "ignoreDependencies": ["pino-pretty"],
   "ignoreIssues": {
-    "apps/web/src/ui/shadcn/**": ["exports"]
+    "apps/web/src/shared/ui/shadcn/**": ["exports"]
   }
 }

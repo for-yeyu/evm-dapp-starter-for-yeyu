@@ -28,16 +28,18 @@ Turborepo starts both applications. Use `pnpm run web:dev` or `pnpm run api:dev`
 start one workspace. With the shared development settings, the endpoints are
 [Web](http://localhost:2233/) and [API health](http://localhost:2222/api/health).
 
-Web and API run on separate origins. See [URL resolution](apps/web/src/api/README.md#url-resolution)
+Web and API run on separate origins. See [URL resolution](apps/web/src/domains/README.md#url-resolution)
 for how the Web client resolves `/api` paths.
 
 ## Environment configuration
 
-| Variable                                | Required by | Purpose                                                                                                            |
-| --------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_ENVIRONMENT`               | Web and API | Selects `development` or `production`. Web uses it to choose [supported networks](apps/web/src/configs/README.md). |
-| `NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID` | Web         | WalletConnect project ID, 32 hexadecimal characters                                                                |
-| `API_PORT`                              | API         | Listening port, an integer from 1 to 65535                                                                         |
+| Variable                                | Required by | Purpose                                                                                                                  |
+| --------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_ENVIRONMENT`               | Web and API | Selects `development` or `production`. Web uses it to choose [supported networks](apps/web/src/shared/config/README.md). |
+| `NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID` | Web         | WalletConnect project ID, 32 hexadecimal characters                                                                      |
+| `API_PORT`                              | API         | Listening port, an integer from 1 to 65535                                                                               |
+| `API_CORS_ORIGINS`                      | API         | Allowed CORS origins, comma-separated URLs or `*`                                                                        |
+| `API_SERVICE_NAME`                      | API (opt.)  | Optional service name attached to structured API logs                                                                    |
 
 The root `.env.development` and `.env.production` files contain shared, non-secret settings.
 For local overrides and file locations, see [configuration sources](packages/config/README.md#configuration-sources).
@@ -49,15 +51,26 @@ server. Both deployments can use environment variables supplied by the platform.
 
 ## Web architecture
 
-| Layer                                           | Responsibility                                                  |
-| ----------------------------------------------- | --------------------------------------------------------------- |
-| [App Router](apps/web/src/app/README.md)        | URL mapping, metadata, root layout and error pages              |
-| [UI](apps/web/src/ui/README.md)                 | Page composition, header controls and providers                 |
-| [Hooks](apps/web/src/hooks/README.md)           | Conventions for feature queries, mutations and wallet actions   |
-| [HTTP requests](apps/web/src/api/README.md)     | Request contracts and transport selection                       |
-| [Configuration](apps/web/src/configs/README.md) | App identity, environment and supported chains                  |
-| [Infrastructure](apps/web/src/lib/README.md)    | HTTP clients, wallet state, global error handling and utilities |
-| [Styles](apps/web/src/styles/README.md)         | Global CSS, theme variables and fonts                           |
+`apps/web/src` uses a domain-colocated structure with three top-level directories: `app`, `domains`, and `shared`.
+
+| Area                                                       | Responsibility                                                                         |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [App Router](apps/web/src/app/README.md)                   | Thin URL mapping, metadata, root layout and error boundaries                           |
+| [Domains](apps/web/src/domains/README.md)                  | Self-contained business domains colocating components, hooks, HTTP requests and stores |
+| [Shared UI](apps/web/src/shared/ui/README.md)              | Global providers, application header, modals and shadcn primitives                     |
+| [Shared Config](apps/web/src/shared/config/README.md)      | App identity, environment and supported EVM chains                                     |
+| [Shared Infrastructure](apps/web/src/shared/lib/README.md) | HTTP clients, wagmi config, global error handling and utilities                        |
+| [Shared Styles](apps/web/src/shared/styles/README.md)      | Global CSS, theme variables and fonts                                                  |
+
+## API architecture
+
+`apps/api/src` separates Hono composition, shared HTTP/logging infrastructure, and feature modules. Pure-frontend projects can either leave `apps/api` dormant (`pnpm run web:dev`) or delete `apps/api` directly.
+
+| Area                                                  | Responsibility                                                                         |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Entrypoints](apps/api/README.md)                     | `server.ts` graceful shutdown listener and `app.ts` middleware/route assembly          |
+| [Modules](apps/api/README.md#adding-a-feature-module) | Feature controllers, services, schemas and colocated `honoApp.request()` tests         |
+| [HTTP & Logger](apps/api/README.md#error-responses)   | Request IDs, structured logs, `AppError` JSON responses and `zValidator` input adapter |
 
 ## Workspace tooling
 
@@ -69,6 +82,6 @@ before a commit. [Commitlint](commitlint.config.cjs) checks the commit message.
 
 Vitest runs in Node. Tests live in a `test/` directory beside the source module and
 use the source filename with a `.test.ts` suffix. For example,
-[the HTTP transport](apps/web/src/lib/http/ky.ts) has
-[transport tests](apps/web/src/lib/http/test/ky.test.ts). The test scope covers
+[the HTTP transport](apps/web/src/shared/lib/http/ky.ts) has
+[transport tests](apps/web/src/shared/lib/http/test/ky.test.ts). The test scope covers
 functions and HTTP behavior without rendering components or launching a browser.

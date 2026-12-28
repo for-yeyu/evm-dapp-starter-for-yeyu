@@ -22,20 +22,22 @@ documented commands. Skills must defer to this section rather than prescribe res
 - Write `className` inline by default.
 - Extract an `xxxClassName` variable only when the exact class list or meaningful shared class pattern is reused in at least 3 places.
 - Do not pass unnecessary props through components. Prefer colocated composition, focused child components, hooks, or stores over prop drilling.
-- Do not put an entire page implementation in one `index.tsx`; keep route `index.tsx` as a composition entry and split meaningful sections into small kebab-case child components.
+- Do not put an entire page implementation in one `<domain>-page.tsx` file; keep the page component as a composition entry and split meaningful sections into small kebab-case child components inside `src/domains/<domain>/components/`.
 - Do not write catch-all hooks that return large bags of functions and state. Split them into smaller hooks by responsibility.
 - When app state needs a store, use Zustand. Do not introduce React Context for app stores; reserve providers for third-party/framework providers.
 
 ## Project Boundaries
 
-- Keep `src/app` thin and route-focused.
-- Put route UI implementation in mirrored `src/ui/app` paths.
-- Client components must call APIs through `src/hooks`.
-- HTTP hooks in `src/hooks/api` call request functions in `src/api`.
-- API request functions use `apiRequest` for local `src/app/api/**` endpoints and `httpRequest` for external endpoints.
-- Chain RPC and wallet actions use focused `src/hooks/web3` hooks over wagmi/viem, not ky or `src/api`.
+- Organize `apps/web/src` into three top-level directories: `src/app`, `src/domains`, and `src/shared`.
+- Keep `src/app` thin and route-focused; delegate page UI to `src/domains/<domain>/components/<domain>-page.tsx`.
+- Colocate each business domain's `components/`, `hooks/`, `api/`, `store/`, `types/`, `abis/`, and `utils/` inside `src/domains/<domain>/` (create only the directories that have real files).
+- Client components must call HTTP APIs through hooks in `src/domains/<domain>/hooks/`, which call request functions in `src/domains/<domain>/api/`.
+- API request functions use `apiRequest` for `/api/**` endpoints and `httpRequest` for external endpoints from `@/shared/lib/http/ky`.
+- Chain RPC and wallet actions use focused hooks in `src/domains/<domain>/hooks/` over wagmi/viem, not ky or `api/`.
 - RainbowKit presentation hooks may be consumed by wallet UI. Keep signing and chain actions in web3 hooks.
-- Route handlers under `src/app/api/**` use `withResponse`.
+- Put cross-domain infrastructure and reusable primitives in `src/shared/{ui,config,lib,styles}`.
+- Keep dependencies unidirectional (`src/app` -> `src/domains` -> `src/shared`); lower-level `src/shared/{config,lib,styles}` and `src/shared/ui/shadcn` must never import from `src/domains`.
+- Route handlers under `src/app/api/**` use `withResponse` from `@/shared/lib/http/next`.
 - Import from concrete files. Do not add barrel exports.
 
 ## Testing
@@ -43,7 +45,7 @@ documented commands. Skills must defer to this section rather than prescribe res
 - Use Vitest for function and API tests.
 - Place each test in a `test/` directory inside the directory that contains the source file.
 - Keep the test filename aligned with the source filename and append `.test.ts`.
-- Example: `src/configs/validator/server.ts` maps to `src/configs/validator/test/server.test.ts`.
+- Example: `src/shared/config/app.ts` maps to `src/shared/config/test/app.test.ts`, and `src/domains/profile/api/get-profile.ts` maps to `src/domains/profile/api/test/get-profile.test.ts`.
 - Do not create a root-level `test/` directory for source tests.
 - Test pure functions, config validators, API request functions, HTTP/error infrastructure, and API route handlers.
 - Do not add UI page, component, browser, or `jsdom` tests unless the task explicitly changes this scope.
@@ -57,8 +59,10 @@ documented commands. Skills must defer to this section rather than prescribe res
 
 Project-specific agent guidance lives in `.agents/skills`.
 
-Start with `.agents/skills/feature-chain-conventions/SKILL.md` when work crosses multiple layers, then load the layer-specific skill that matches the task:
+Start with `.agents/skills/feature-chain-conventions/SKILL.md` when work crosses multiple layers, then load the domain or layer skill that matches the task:
 
+- `domain-conventions`
+- `hono-api-conventions`
 - `app-router-conventions`
 - `ui-conventions`
 - `hooks-conventions`

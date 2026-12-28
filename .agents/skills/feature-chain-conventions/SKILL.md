@@ -1,81 +1,78 @@
 ---
 name: feature-chain-conventions
-description: Use when implementing, planning, or reviewing feature work that may span apps/web/src/app, apps/web/src/ui, apps/web/src/hooks, apps/web/src/api, apps/api, apps/web/src/configs, apps/web/src/lib, or apps/web/src/styles; use to decide which project layers and convention skills should be applied.
+description: Use when implementing, planning, or reviewing feature work that spans apps/web/src/app, apps/web/src/domains, apps/web/src/shared, or apps/api; use to decide which domain modules, shared layers, and convention skills apply.
 ---
 
 # Feature Chain Conventions
 
 ## Purpose
 
-Use this as the navigation skill before touching multiple project layers.
+Use this as the navigation skill before touching multiple modules or layers.
 
-Canonical HTTP data flow:
+Canonical HTTP data flow (colocated inside a domain):
 
 ```text
-apps/web/src/ui/app page/component
--> apps/web/src/hooks/api query|mutation hook
--> apps/web/src/api query|mutation request function
--> apps/api/src/server.ts
--> apps/api/src route or external service
--> apps/web/src/lib/http/configs/errors infrastructure
+apps/web/src/domains/<domain>/components/*
+-> apps/web/src/domains/<domain>/hooks/* (useQuery / useMutation)
+-> apps/web/src/domains/<domain>/api/* (apiRequest / httpRequest)
+-> apps/api/src/server.ts (or external HTTP service)
+-> apps/web/src/shared/lib/{http,errors} + apps/web/src/shared/config
 ```
 
-Canonical chain/wallet flow:
+Canonical chain/wallet flow (colocated inside a domain):
 
 ```text
-apps/web/src/ui/app page/component
--> focused apps/web/src/hooks/web3 hook
+apps/web/src/domains/<domain>/components/*
+-> focused apps/web/src/domains/<domain>/hooks/* hook
 -> wagmi/viem RPC or wallet action
--> apps/web/src/configs chain/contracts + apps/web/src/lib/abis + shared providers/errors
+-> apps/web/src/domains/<domain>/abis/* + apps/web/src/shared/{config,lib}
 ```
 
-Do not route RPC/signing through ky or add `apps/web/src/api` wrappers around wagmi hooks.
-RainbowKit presentation hooks may stay in wallet UI; business chain actions belong in web3 hooks.
+Do not route RPC/signing through ky or add `api/` wrappers around wagmi hooks.
+RainbowKit presentation hooks may stay in wallet UI; business chain actions belong in focused domain hooks.
 
 Canonical route mapping:
 
 ```text
 apps/web/src/app/<route>/page.tsx
--> apps/web/src/ui/app/<route>/index.tsx
+-> apps/web/src/domains/<domain>/components/<domain>-page.tsx
 ```
 
-## Layer Responsibilities
+## Area Responsibilities
 
-- `apps/web/src/app/**`: thin route entries and Next framework files.
-- `apps/web/src/ui/**`: page UI, user interactions, providers, shared UI, SVG components.
-- `apps/web/src/hooks/**`: React hooks; API hooks are the only client-side path to request functions.
-- `apps/web/src/api/**`: typed HTTP request functions and API contracts.
-- `apps/api/src/**`: Hono routes, middleware, services, and server-only business logic.
-- `apps/web/src/configs/**`: validated runtime config entry points.
-- `apps/web/src/lib/**`: foundational HTTP, error, runtime, web3, and utility code.
-- `apps/web/src/styles/**`: global style entry, font setup, and global CSS.
+- `apps/web/src/app/**`: thin route entries and Next.js framework files.
+- `apps/web/src/domains/<domain>/**`: self-contained business domain (`components/`, `hooks/`, `api/`, `store/`, `types/`, `abis/`, `utils/`).
+- `apps/web/src/shared/ui/**`: global providers, application shell header, shared modals, SVGs, and shadcn primitives.
+- `apps/web/src/shared/config/**`: validated public runtime config entry points.
+- `apps/web/src/shared/lib/**`: foundational HTTP, error, runtime, wagmi, and utility code.
+- `apps/web/src/shared/styles/**`: global style entry, theme CSS, and font setup.
+- `apps/api/src/**`: Hono app assembly, structured logging, HTTP error/validation infrastructure, and `modules/<feature>` controllers/services.
 
 ## Skill Routing
 
-- New page or route entry: use `app-router-conventions` and `ui-conventions`.
-- HTTP data fetching or mutations: use `hooks-conventions` and `api-conventions`.
-- Chain RPC or wallet actions: use `hooks-conventions`; use `configs-conventions` for addresses/chains and `lib-infrastructure-conventions` for ABI or shared web3 wiring.
-- Hono route or middleware under `apps/api/src`: use `app-router-conventions` for the adapter boundary and `lib-infrastructure-conventions` for shared server infrastructure.
+- Creating or extending a business domain: use `domain-conventions`.
+- New page or route entry: use `app-router-conventions`, `domain-conventions`, and `ui-conventions`.
+- HTTP data fetching or mutations inside a domain: use `hooks-conventions` and `api-conventions`.
+- Chain RPC or wallet actions inside a domain: use `hooks-conventions`; use `configs-conventions` for chains/addresses and `lib-infrastructure-conventions` when shared web3 wiring is affected.
+- Hono module, middleware, or infrastructure under `apps/api/src`: use `hono-api-conventions` and `testing-conventions`.
 - Env/config changes: use `configs-conventions`.
-- Shared utility, error, HTTP, runtime, or web3 changes: use `lib-infrastructure-conventions`.
+- Shared utility, error, HTTP, runtime, or wagmi changes: use `lib-infrastructure-conventions`.
 - Global CSS or fonts: use `styles-conventions`.
-- Code shape, naming, className extraction, local type decisions, component props boundaries, hook shape, Zustand store decisions, dependency changes, scripts, and commit-message requests: use `project-workflow-conventions`.
-- Function and API tests: use `testing-conventions`; also load the source layer skill when the tested module belongs to `apps/web/src/api`, `apps/web/src/app`, `apps/web/src/configs`, or `apps/web/src/lib`.
+- Code shape, naming, className extraction, local types, props boundaries, hook shape, Zustand store decisions, dependency rules, and commit messages: use `project-workflow-conventions`.
+- Function, store, and API tests: use `testing-conventions`.
 
 ## Workflow
 
-1. Identify the feature surface: page, route handler, hook, request function, config, utility, style, or dependency.
-2. Start at the outermost user-facing layer and follow the chain inward only as needed.
-3. Keep each layer thin and focused on its responsibility.
-4. Preserve mirrored paths between `apps/web/src/app`, `apps/web/src/ui/app`, `apps/web/src/api`, and `apps/web/src/hooks/api`.
-5. Import from concrete files instead of folder paths.
-6. Stop at the narrowest layer that satisfies the request.
+1. Identify the target business domain (`apps/web/src/domains/<domain>`) or shared module.
+2. Keep feature components, hooks, requests, types, and stores colocated inside that domain rather than scattering across top-level directories.
+3. Promote code to `apps/web/src/shared` only when it is genuinely domain-agnostic and reused across multiple domains.
+4. Import from concrete files instead of folder paths (no `index.ts` barrel exports).
+5. Stop at the narrowest scope that satisfies the request.
 
 ## Review Checklist
 
-- The feature follows the expected client data flow.
-- Route files stay thin and UI remains in `apps/web/src/ui/app`.
-- Client components do not call request functions or route handlers directly.
-- Components, hooks, and stores stay split by responsibility.
-- Server route handlers use the project response/error conventions.
-- Cross-layer changes are intentional and scoped.
+- Feature code is colocated inside `apps/web/src/domains/<domain>/`.
+- Route files in `apps/web/src/app` stay thin and delegate to domain page components.
+- Client components call hooks in `hooks/` rather than calling `api/` or `ky` directly.
+- Lower-level `src/shared/{config,lib,styles}` and `src/shared/ui/shadcn` do not import from `src/domains`.
+- Components, hooks, and stores remain focused by responsibility.

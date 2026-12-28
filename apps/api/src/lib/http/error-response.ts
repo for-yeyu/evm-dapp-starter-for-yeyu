@@ -1,24 +1,13 @@
 import type { Context } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
+import type { AppEnv } from './request-context.ts'
 import { HTTPException } from 'hono/http-exception'
+import { logger } from '../logger/logger.ts'
 import { AppError, type ErrorDetail } from './app-error.ts'
 import { type ErrorCode, errorCode } from './error-code.ts'
 
-type ErrorResponseBody = {
-  success: false
-  error: {
-    code: ErrorCode
-    message: string
-    details?: ErrorDetail[]
-  }
-}
-
-const createErrorResponseBody = (
-  code: ErrorCode,
-  message: string,
-  details?: ErrorDetail[],
-): ErrorResponseBody => ({
-  success: false,
+const createErrorResponseBody = (code: ErrorCode, message: string, details?: ErrorDetail[]) => ({
+  success: false as const,
   error: {
     code,
     message,
@@ -27,7 +16,7 @@ const createErrorResponseBody = (
 })
 
 const errorResponse = (
-  context: Context,
+  context: Context<AppEnv>,
   error: {
     code: ErrorCode
     message: string
@@ -36,20 +25,82 @@ const errorResponse = (
   },
 ) => context.json(createErrorResponseBody(error.code, error.message, error.details), error.status)
 
-export const handleError = (error: Error, context: Context) => {
+const logError = (
+  context: Context<AppEnv>,
+  error: {
+    code: ErrorCode
+    status: ContentfulStatusCode
+    errorMessage?: string
+    err?: Error
+  },
+) => {
+  const requestLogger = context.get('logger') ?? logger
+  const data = {
+    errorCode: error.code,
+    status: error.status,
+    ...(error.errorMessage ? { errorMessage: error.errorMessage } : {}),
+    ...(error.err ? { err: error.err } : {}),
+  }
+
+  if (error.status >= 500) {
+    requestLogger.error(data, 'request failed')
+    return
+  }
+
+  requestLogger.warn(data, 'request failed')
+}
+
+const mapHttpException = (
+  status: number,
+): { code: ErrorCode; message: string; status: ContentfulStatusCode } | undefined => {
+  if (status === 400) {
+    return { code: errorCode.badRequest, message: 'Invalid request', status: 400 }
+  }
+  if (status === 401) {
+    return { code: errorCode.unauthorized, message: 'Unauthorized', status: 401 }
+  }
+  if (status === 403) {
+    return { code: errorCode.forbidden, message: 'Forbidden', status: 403 }
+  }
+  if (status === 404) {
+    return { code: errorCode.notFound, message: 'Not found', status: 404 }
+  }
+  if (status === 429) {
+    return { code: errorCode.tooManyRequests, message: 'Too many requests', status: 429 }
+  }
+
+  return undefined
+}
+
+export const handleError = (error: Error, context: Context<AppEnv>) => {
   if (error instanceof AppError) {
+    logError(context, {
+      code: error.code,
+      status: error.status,
+      errorMessage: error.message,
+    })
+
     return errorResponse(context, error)
   }
 
-  if (error instanceof HTTPException && error.status === 400) {
-    return errorResponse(context, {
-      code: errorCode.badRequest,
-      message: 'Invalid request',
-      status: 400,
-    })
+  if (error instanceof HTTPException) {
+    const mapped = mapHttpException(error.status)
+    if (mapped) {
+      logError(context, {
+        code: mapped.code,
+        status: mapped.status,
+        errorMessage: error.message,
+      })
+
+      return errorResponse(context, mapped)
+    }
   }
 
-  console.error(error)
+  logError(context, {
+    code: errorCode.internalServerError,
+    status: 500,
+    err: error,
+  })
 
   return errorResponse(context, {
     code: errorCode.internalServerError,
@@ -58,7 +109,7 @@ export const handleError = (error: Error, context: Context) => {
   })
 }
 
-export const handleNotFound = (context: Context) =>
+export const handleNotFound = (context: Context<AppEnv>) =>
   errorResponse(context, {
     code: errorCode.notFound,
     message: 'Not found',

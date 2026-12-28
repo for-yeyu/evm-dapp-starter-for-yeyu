@@ -12,7 +12,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "types": ["node"]
+    "types": ["node", "vite-plus/test/globals"]
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "vitest.setup.ts"]
 }
