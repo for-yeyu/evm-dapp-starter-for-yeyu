@@ -272,6 +272,9 @@ importers:
       '@hono/node-server':
         specifier: ^1.19.9
         version: 1.19.20(hono@5.0.6)
+      config:
+        specifier: workspace:*
+        version: link:../../packages/config
       hono:
         specifier: ^5.0.6
         version: 5.0.6
@@ -312,6 +315,9 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
+      config:
+        specifier: workspace:*
+        version: link:../../packages/config
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
@@ -351,9 +357,6 @@ importers:
       wagmi:
         specifier: ^3.7.12
         version: 3.7.12(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)(viem@2.58.15(typescript@7.1.2)(zod@4.6.7))
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
       zustand:
         specifier: ^5.1.1
         version: 5.1.1(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -376,6 +379,12 @@ importers:
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
+
+  packages/config:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 

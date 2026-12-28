@@ -1,11 +1,10 @@
 import { serve } from '@hono/node-server'
+import { apiConfig } from 'config/api/server'
 import { honoApp } from './app.ts'
-
-const port = 3001
 
 serve({
   fetch: honoApp.fetch,
-  port,
+  port: apiConfig.port,
 })
 
-console.log(`API server listening on http://localhost:${port}`)
+console.log(`API server listening on http://localhost:${apiConfig.port}`)

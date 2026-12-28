@@ -28,6 +28,7 @@
     "bignumber.js": "^11.1.5",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "config": "workspace:*",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "ky": "^2.3.0",
@@ -41,7 +42,6 @@
     "uni-string": "^2.0.10",
     "viem": "^2.58.15",
     "wagmi": "^3.7.12",
-    "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

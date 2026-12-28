@@ -1,7 +1,5 @@
 import type { NextConfig } from 'next'
-import { validateConfigEnv } from './src/configs/validator'
-
-validateConfigEnv()
+import 'config/web/server'
 
 const config: NextConfig = {
   reactCompiler: true,
@@ -10,6 +8,7 @@ const config: NextConfig = {
     optimizePackageImports: ['lucide-react'],
   },
   typedRoutes: true,
+  transpilePackages: ['config'],
 }
 
 export default config

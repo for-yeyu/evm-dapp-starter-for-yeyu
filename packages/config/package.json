@@ -1,0 +1,13 @@
+{
+  "name": "config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./web/client": "./src/web/client.ts",
+    "./web/server": "./src/web/server.ts",
+    "./api/server": "./src/api/server.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -42,6 +42,18 @@ apps/web/src/ui/app/profile/profile-details.tsx
 These are documentation examples, not shipped routes. See `apps/web/src/ui/README.md`, `apps/web/src/hooks/README.md`,
 and `apps/web/src/api/README.md` for the corresponding snippets.
 
+## Environment configuration
+
+Environment values are managed once in `.env.development` and `.env.production`.
+The API scripts reuse these files so Web and API cannot drift into separate environment sources.
+Ignored `.env.development.local` and `.env.production.local` files at the monorepo root can override
+local values.
+
+The `config` workspace package keeps Web and API configuration in separate entry points.
+Use `config/web/client` for browser-safe values, `config/web/server` for Web
+validation, and `config/api/server` for API configuration. Only `packages/config/src/env.ts`
+reads `process.env`.
+
 ## Runtime Requirements
 
 - Default: Node.js `24`, declared in `devEngines.runtime` in `package.json`.
@@ -52,8 +64,9 @@ and `apps/web/src/api/README.md` for the corresponding snippets.
 ## Initialize A Product
 
 1. Install the locked dependencies yourself with `vp install --frozen-lockfile`.
-2. Set your app name and your own WalletConnect project ID in the matching env file. The shipped
-   ID is template metadata, not the identity of your new product.
+2. Set your app name in `packages/config/src/web/client.ts` and your own WalletConnect project ID
+   in the matching Web env section. The shipped ID is template metadata, not the identity of your
+   new product.
 3. Review `apps/web/src/configs/chains.ts`: development currently uses Sepolia/Arbitrum Sepolia, production
    uses Ethereum/Arbitrum. Configure real contract addresses and RPC endpoints for your product.
 4. Set `NEXT_PUBLIC_ENVIRONMENT` deliberately for previews; Next's runtime mode is not the product

@@ -1,4 +1,6 @@
+import { webConfig } from 'config/web/client'
+
 export const appConfig = {
-  appName: process.env.NEXT_PUBLIC_APP_NAME as string,
-  walletConnectProjectId: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID as string,
+  appName: webConfig.appName,
+  walletConnectProjectId: webConfig.walletConnectProjectId,
 }
