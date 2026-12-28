@@ -3,6 +3,7 @@
     "biomejs.biome",
     "csstools.postcss",
     "bradlc.vscode-tailwindcss",
-    "editorconfig.editorconfig"
+    "editorconfig.editorconfig",
+    "VoidZero.vite-plus-extension-pack"
   ]
 }

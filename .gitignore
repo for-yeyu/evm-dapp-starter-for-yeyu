@@ -38,3 +38,4 @@ refer
 # pnpm
 .pnpm
 .pnpm-store
+.vitest/
