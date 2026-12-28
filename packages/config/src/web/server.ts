@@ -1,13 +1,8 @@
 import { z } from 'zod'
 import { environmentValues } from '../shared/environment.ts'
-import { loadWorkspaceEnv } from './load-env.ts'
 import { readWebEnv } from './env.ts'
 
 export type { Environment } from '../shared/environment.ts'
-
-type WebEnv = ReturnType<typeof readWebEnv>
-
-loadWorkspaceEnv()
 
 const webEnvSchema = z.object({
   NEXT_PUBLIC_ENVIRONMENT: z.enum(environmentValues),

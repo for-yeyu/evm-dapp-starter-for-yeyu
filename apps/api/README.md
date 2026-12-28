@@ -1,35 +1,37 @@
-# API Guide
+# Hono API
 
-This package contains the Hono backend for the monorepo. It is independent from the Next.js
-application in `apps/web`.
+[server.ts](src/server.ts) imports `config/api/server` and passes `honoApp.fetch` and
+the validated port to `@hono/node-server`. [app.ts](src/app.ts) assembles the Hono
+application, registers its error handlers and mounts routes under `/api`.
+Importing the app directly gives callers a request handler without opening a socket.
 
-## Environment configuration
+## Routes
 
-API runtime configuration is isolated under `config/api`. The API scripts reuse the monorepo root
-environment file set:
+| Method | Path          | Handler                             | Success response             |
+| ------ | ------------- | ----------------------------------- | ---------------------------- |
+| GET    | `/api/health` | [healthRoute](src/routes/health.ts) | `200` with `{"status":"ok"}` |
 
-- `dev` loads `../../.env.development`.
-- `start` loads `../../.env.production`.
-- An optional local override file at the monorepo root is loaded first.
+The health route declares `/health` relative to the application base path. It reports
+that the HTTP service can respond. It makes no calls to a database or blockchain.
 
-The server entry imports `config/api/server`, which validates the API environment with Zod
-before the listener starts. API code does not read `process.env` directly.
+## Error responses
 
-Run the API as an independent Node.js service with `pnpm --filter api dev`.
+[error-response.ts](src/lib/http/error-response.ts) serializes errors as JSON.
+An unmatched route returns HTTP 404 with this body.
 
-## Structure
-
-```text
-apps/api/
-  src/
-    app.ts                 # Hono application assembly
-    routes/                # HTTP route modules grouped by domain
-    lib/http/              # error codes and public error responses
-    server.ts              # Node.js server entry
+```json
+{
+  "success": false,
+  "error": { "code": "NOT_FOUND", "message": "Not found" }
+}
 ```
 
-The Hono application uses `/api` as its base path. A route registered as `/health` is available on
-`/api/health`.
+- [AppError](src/lib/http/app-error.ts) maps [error codes](src/lib/http/error-code.ts)
+  to HTTP statuses. Its message and optional `details` array are public. Each detail
+  contains a `path` and a `message`.
+- A Hono `HTTPException` with status 400 returns `BAD_REQUEST` and `Invalid request`.
+- The handler logs other unexpected errors and returns HTTP 500 with
+  `INTERNAL_SERVER_ERROR` and `Internal server error`.
 
-Add business modules under `apps/api/src/modules` when a domain needs routes, services, and schemas.
-Add database access under `apps/api/src/db` when persistence becomes part of the application.
+See [configuration sources](../../packages/config/README.md#configuration-sources) for
+startup settings and [Web HTTP requests](../web/src/api/README.md) for browser routing.

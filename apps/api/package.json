@@ -7,8 +7,8 @@
     "./server": "./src/server.ts"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=../../.env.development.local --env-file=../../.env.development --experimental-strip-types --watch src/server.ts",
-    "start": "node --env-file-if-exists=../../.env.production.local --env-file=../../.env.production --experimental-strip-types src/server.ts",
+    "dev": "node --env-file-if-exists=../../.env.development --env-file-if-exists=../../.env.development.local --experimental-strip-types --watch src/server.ts",
+    "start": "node --experimental-strip-types src/server.ts",
     "typecheck": "vp check --no-fmt --no-lint",
     "lint": "vp lint",
     "format": "vp fmt",

@@ -1,5 +1,4 @@
 export const readEnvironment = () => ({
-  NODE_ENV: process.env.NODE_ENV,
   NEXT_PUBLIC_ENVIRONMENT: process.env.NEXT_PUBLIC_ENVIRONMENT,
   NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID: process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID,
   API_PORT: process.env.API_PORT,

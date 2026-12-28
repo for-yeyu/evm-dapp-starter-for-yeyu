@@ -1,40 +1,21 @@
-# Styles Guide
+# Global styles and fonts
 
-This directory manages global style entry, base theme styles, and font setup.
+The [root layout](../app/layout.tsx) imports [index.css](index.css) and applies
+`fontsClassName` to the document body.
 
-## Directory Layout
+## Stylesheet order
 
-```text
-src/styles/
-  index.css               # Global style entry and imports
-  shadcn.css              # shadcn base styles (do not edit manually)
-  fonts.ts                # Font configuration
-```
+1. RainbowKit provides wallet UI styles.
+2. [shadcn.css](shadcn.css) defines light and dark color variables, Tailwind theme
+   mappings, radii and base element styles.
+3. Tailwind CSS supplies utilities.
+4. `tw-animate-css` supplies animation utilities.
 
-## Rules
+The `dark` variant in `index.css` matches the `.dark` class and its descendants.
+Keep generated theme definitions in `shadcn.css` intact. Import application-wide CSS
+from dedicated files in `index.css`. Keep component-specific styles with the UI.
 
-1. Do not manually modify `shadcn.css`.
-2. Use `fonts.ts` to configure and export project font setup.
-3. If CSS customization is needed, create a new `.css` file in this directory.
-4. Import new style files from `index.css` to make them effective globally.
+## Fonts
 
-## CSS Extension Pattern
-
-When adding new global style behavior, follow this flow:
-
-1. Create a file like `scrollbar.css` (or project-specific naming).
-2. Put related style rules in that file only.
-3. Add an import in `index.css`, for example:
-
-```css
-@import './scrollbar.css';
-```
-
-This keeps `index.css` as the single style entry and avoids changing framework base files.
-
-## Checklist For PRs
-
-- `shadcn.css` is unchanged unless there is an exceptional framework-level reason.
-- Font changes are done in `fonts.ts`.
-- New global CSS is added via a dedicated file, not mixed into unrelated files.
-- New CSS file is imported in `index.css`.
+[fonts.ts](fonts.ts) uses `next/font/google` to expose Manrope as `--font-sans` and
+Roboto Mono as `--font-mono`. Both use the Latin subset.

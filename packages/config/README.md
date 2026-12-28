@@ -1,46 +1,32 @@
-# Shared application configuration
+# Shared configuration
 
-`config` keeps the environment configuration for each application separate while sharing
-the environment type definitions.
+The private `config` package exposes three TypeScript entry points through
+[package.json](package.json). Each application imports the entry for its runtime.
 
-## Layout
+| Import                                   | Consumer                                                  | Responsibility                                                                           |
+| ---------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [`config/web/client`](src/web/client.ts) | [Web configuration](../../apps/web/src/configs/README.md) | Exposes the app name, environment and WalletConnect project ID to browser code           |
+| [`config/web/server`](src/web/server.ts) | [Next.js config](../../apps/web/next.config.ts)           | Validates the Web environment with Zod when the module loads                             |
+| [`config/api/server`](src/api/server.ts) | [API server](../../apps/api/src/server.ts)                | Validates the environment and converts the port to an integer before the listener starts |
 
-```text
-packages/config/src/
-  shared/environment.ts  # shared environment names and types
-  env.ts                 # the only process.env reader
-  web/env.ts             # Web-specific environment projection
-  web/load-env.ts        # Web server-side root env loader
-  web/client.ts          # browser-safe Web config
-  web/server.ts          # Web Zod schemas and validation
-  api/env.ts             # API-specific environment projection
-  api/server.ts          # API Zod schema and server config
-```
+[env.ts](src/env.ts) reads `process.env`. [web/env.ts](src/web/env.ts) and
+[api/env.ts](src/api/env.ts) select the fields each application uses.
+[shared/environment.ts](src/shared/environment.ts) defines the allowed environment
+names and the `Environment` type. The browser entry imports only the Web values and
+types. Server entry points own the Zod schemas.
 
-Web and API values are intentionally exposed through different package entry points:
+## Configuration sources
 
-- `config/web/client` is safe for browser-facing Web code.
-- `config/web/server` is used by `next.config.ts` for Web validation.
-- `config/api/server` is used by the Hono API server.
+| Process                              | Source                                                                                       | Local override                                        |
+| ------------------------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Web development                      | Next.js follows `apps/web/.env.development` to the root `.env.development`                   | `apps/web/.env.development.local`                     |
+| API development                      | The Node [development script](../../apps/api/package.json) reads the root `.env.development` | Root `.env.development.local`                         |
+| Web build, Web server and API server | Environment supplied to each process                                                         | Set the variables in the shell or deployment platform |
 
-Only `src/env.ts` reads `process.env`. The Web and API directories project their own environment
-values from that reader, then expose typed config entry points to application code.
+Existing shell values take precedence over development files. The repository tracks
+shared settings in the two root environment files and ignores `*.local` overrides.
+Production scripts do not load the repository root `.env.production` automatically.
 
-## Environment files
-
-The single set of environment value files lives at the monorepo root. The Web config package loads
-the selected root file before validation:
-
-- `.env.development`
-- `.env.production`
-
-API scripts reuse those same files with Node's `--env-file` option. Optional ignored
-`.env.development.local` and `.env.production.local` files at the monorepo root are loaded first for local
-overrides.
-
-## Adding a variable
-
-1. Add the raw variable to the single reader in `src/env.ts` and project it in the relevant Web or API env module.
-2. Add its Zod rule to the matching `web/server.ts` or `api/server.ts` schema.
-3. Add its typed runtime value to the matching client or server config entry point.
-4. Update the shared environment files at the monorepo root.
+[Turbo](../../turbo.json) passes the application variables to development and start
+tasks. The two public Web values contribute to the build cache key.
+See the [variable reference](../../README.md#environment-configuration) for required values.

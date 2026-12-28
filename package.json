@@ -16,7 +16,7 @@
     "api:dev": "turbo run dev --filter=api",
     "api:start": "turbo run start --filter=api",
     "api:test": "turbo run test --filter=api",
-    "web:test": "vp run --filter ./apps/web test",
+    "web:test": "turbo run test --filter=web",
     "prepare": "lefthook install",
     "commit": "czg",
     "qwer": "czg",

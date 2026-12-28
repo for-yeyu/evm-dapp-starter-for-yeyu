@@ -1,34 +1,26 @@
-# Web config guide
+# Web configuration
 
-Web environment configuration is owned by `config/web`. Web domain modules keep the
-existing interfaces used by the app, while the shared package owns the only `process.env` reader
-and the Zod schemas.
+[Next.js configuration](../../next.config.ts) imports `config/web/server` to validate
+Web settings. The modules here read public values from `config/web/client` and expose
+them to the UI and wallet infrastructure.
 
-## Environment files
+| Module                           | Export                                       | Consumers                                                                                                     |
+| -------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [app.ts](app.ts)                 | `appConfig`                                  | The root layout and header use the app name. RainbowKit connectors use the name and WalletConnect project ID. |
+| [environment.ts](environment.ts) | `environmentConfig`, `Environment`           | Chain configuration selects the network set using `NEXT_PUBLIC_ENVIRONMENT`.                                  |
+| [chains.ts](chains.ts)           | `chainConfig`, `ChainId`, `SupportedChainId` | wagmi, the EVM store and the network selector share chain metadata and ordering.                              |
 
-The single set of environment files lives at the monorepo root:
+## Network selection
 
-- `.env.development`
-- `.env.production`
+| Environment   | First chain        | Second chain              |
+| ------------- | ------------------ | ------------------------- |
+| `development` | Sepolia (11155111) | Arbitrum Sepolia (421614) |
+| `production`  | Ethereum (1)       | Arbitrum One (42161)      |
 
-API scripts reuse these same files. Optional ignored `.env.development.local` and
-`.env.production.local` files can provide local overrides.
+The [EVM store](../lib/common/web3/evm-store.ts) initializes the selected chain from
+the first supported ID. It keeps the connector's chain ID separately so the header
+can identify a network mismatch.
 
-## Runtime imports
-
-```ts
-import { appConfig } from '@/configs/app'
-import { chainConfig } from '@/configs/chains'
-import { environmentConfig } from '@/configs/environment'
-```
-
-`next.config.ts` imports `config/web/server` for its package-level validation side effect. It does
-not read or select an environment itself. Browser code imports from `config/web/client`, which does
-not import Zod.
-
-When adding an environment value, update `packages/config/src/env.ts`, the Web projection in
-`packages/config/src/web/env.ts`, the Web schema in `packages/config/src/web/server.ts`, the matching
-Web config entry point, and all environment files at the monorepo root.
-
-Chain metadata remains code-defined in `chains.ts`. Keep server-only configuration in the API entry
-point and never import `config/api/server` from client code.
+The [config package](../../../../packages/config/README.md) owns the environment
+reader and validation schemas. The [Web client entry](../../../../packages/config/src/web/client.ts)
+defines the application name.
