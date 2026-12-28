@@ -32,11 +32,12 @@ and `src/api/README.md` for the corresponding snippets.
 
 - Default: Node.js `24`, declared in `devEngines.runtime` in `package.json`.
 - Minimum Node.js version: `>=22.22.1`.
+- Node.js type definitions: `@types/node` 24.x.
 - pnpm `12.31.0`, pinned by `packageManager` in `package.json`.
 
 ## Initialize A Product
 
-1. Install the locked dependencies yourself with `pnpm install --frozen-lockfile`.
+1. Install the locked dependencies yourself with `vp install --frozen-lockfile`.
 2. Set your app name and your own WalletConnect project ID in the matching env file. The shipped
    ID is template metadata, not the identity of your new product.
 3. Review `src/configs/chains.ts`: development currently uses Sepolia/Arbitrum Sepolia, production
@@ -52,15 +53,17 @@ and `src/api/README.md` for the corresponding snippets.
 For local maintainers:
 
 ```bash
-pnpm dev
-pnpm build
-pnpm start
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm test:watch
-pnpm test:coverage
-pnpm knip
+vp run dev
+vp run build
+vp run start
+vp check
+vp check --fix
+vp fmt
+vp lint
+vp test run
+vp test
+vp test run --coverage
+vp run knip
 ```
 
 Agents should follow `AGENTS.md` command restrictions instead of running project scripts directly.
@@ -70,6 +73,13 @@ for generated shadcn primitives. Other Knip checks remain enabled for those file
 The supported external transport `httpRequest` is tagged `@public`, so Knip does not report it as
 unused before an application adds an external API consumer. This exception is scoped to one export.
 The declaration also has a rule-specific React Doctor directive for the same template API boundary.
+
+## Dependency Updates
+
+Renovate manages dependency update pull requests through `renovate.json`. Install the Renovate
+GitHub App for the repository to enable scheduled updates and the dependency dashboard. Vite+,
+Vitest, React, Next.js, and Node.js type definitions use dedicated grouping rules so related
+updates arrive together.
 
 ## Testing
 
@@ -93,8 +103,8 @@ src/
           misc.test.ts
 ```
 
-Keep one test file focused on the matching source module. Use `pnpm test` for a one-time local or
-CI run, `pnpm test:watch` while developing, and `pnpm test:coverage` to inspect coverage.
+Keep one test file focused on the matching source module. Use `vp test` for a one-time local or
+CI run, `vp test --watch` while developing, and `vp test --coverage` to inspect coverage.
 
 ## Architecture Overview
 
