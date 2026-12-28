@@ -13,9 +13,9 @@ Included:
 
 - Pure functions and formatters.
 - Environment validators.
-- API request functions in `src/api`.
-- API route handlers in `src/app/api`.
-- HTTP wrappers, error classes, and response helpers in `src/lib`.
+- API request functions in `apps/web/src/api`.
+- API route handlers in `apps/web/src/app/api`.
+- HTTP wrappers, error classes, and response helpers in `apps/web/src/lib`.
 
 Excluded by default:
 
@@ -29,14 +29,14 @@ Excluded by default:
 Place each test in a `test/` directory inside the directory that contains the source module:
 
 ```text
-src/configs/validator/
+apps/web/src/configs/validator/
   app.ts
   test/
     app.test.ts
 ```
 
 ```text
-src/api/profile/query/
+apps/web/src/api/profile/query/
   get-profile.ts
   test/
     get-profile.test.ts
@@ -75,12 +75,12 @@ Rules:
 
 1. Add the nested `test/` directory beside the source module.
 2. Add the matching `.test.ts` file.
-3. Run the focused test file with `pnpm test <test-file>`.
-4. Run the full suite with `pnpm test`.
-5. Run `pnpm test:coverage` when coverage behavior or shared infrastructure changes.
+3. Run the focused test file with `vp -C apps/web test run <test-file>`.
+4. Run the full suite with `vp -C apps/web test run`.
+5. Run `vp -C apps/web test run --coverage` when coverage behavior or shared infrastructure changes.
 6. Report test results and any checks not run under `AGENTS.md` Command Restrictions.
 
-Use `pnpm test:watch` when developing interactively.
+Use `vp -C apps/web test` when developing interactively.
 
 Follow `AGENTS.md` Command Restrictions. This workflow does not authorize additional checks.
 

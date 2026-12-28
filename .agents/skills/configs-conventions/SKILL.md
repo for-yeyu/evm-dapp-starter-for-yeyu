@@ -1,18 +1,18 @@
 ---
 name: configs-conventions
-description: Use when adding or updating domain runtime config, server-only config, or build-time env validation in src/configs.
+description: Use when adding or updating domain runtime config, server-only config, or build-time env validation in apps/web/src/configs.
 ---
 
 # Configs Conventions
 
 ## Scope
 
-Applies to `src/configs/**` and to code that consumes runtime config from this layer.
+Applies to `apps/web/src/configs/**` and to code that consumes runtime config from this layer.
 
 ## Structure Rules
 
 ```text
-src/configs/
+apps/web/src/configs/
   validator/       # zod validation called by next.config.ts only
   app.ts           # public app identity and wallet provider config
   environment.ts   # public environment config and type
@@ -25,7 +25,7 @@ src/configs/
 
 ## Hard Rules
 
-1. `validator/` is the only place under `src/configs` that imports `zod`.
+1. `validator/` is the only place under `apps/web/src/configs` that imports `zod`.
 2. `next.config.ts` calls the validator entry before exporting config.
 3. Runtime config modules read already-validated `process.env` values and narrow them with TypeScript types.
 4. Runtime config modules must not import from `validator/`.
@@ -45,7 +45,7 @@ src/configs/
 
 ## Review Checklist
 
-- Zod imports exist only in `src/configs/validator/**`.
+- Zod imports exist only in `apps/web/src/configs/validator/**`.
 - `next.config.ts` calls the validator entry.
 - App and wallet provider config remain together.
 - Other runtime config stays split by domain.
@@ -55,4 +55,4 @@ src/configs/
 
 ## References
 
-- `src/configs/README.md`
+- `apps/web/src/configs/README.md`

@@ -1,0 +1,63 @@
+{
+  "name": "@evm-dapp-starter/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "vp check --no-fmt --no-lint",
+    "lint": "vp lint",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "test": "vp test run",
+    "test:watch": "vp test",
+    "test:coverage": "vp test run --coverage",
+    "doctor": "vp dlx react-doctor@latest"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@cfx-kit/wallet-avatar": "^0.0.5",
+    "@hono/vercel": "^1.0.1",
+    "@rainbow-me/rainbowkit": "^2.2.11",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tanstack/react-query": "^5.108.10",
+    "@tanstack/react-query-devtools": "^5.108.10",
+    "@wagmi/core": "^3.6.10",
+    "bignumber.js": "^11.1.5",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
+    "hono": "^5.0.6",
+    "ky": "^2.3.0",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "postcss": "^8.5.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "tailwindcss": "^4.3.5",
+    "uni-string": "^2.0.10",
+    "viem": "^2.58.15",
+    "wagmi": "^3.7.12",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^7.1.2"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.x",
+      "onFail": "download"
+    }
+  }
+}

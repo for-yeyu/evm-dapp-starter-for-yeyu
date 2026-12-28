@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["doctor.config.ts"],
+  "entry": ["apps/web/doctor.config.ts"],
   "ignoreIssues": {
-    "src/ui/shadcn/**": ["exports"]
+    "apps/web/src/ui/shadcn/**": ["exports"]
   }
 }

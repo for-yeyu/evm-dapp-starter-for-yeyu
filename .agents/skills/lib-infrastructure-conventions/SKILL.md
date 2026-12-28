@@ -1,13 +1,13 @@
 ---
 name: lib-infrastructure-conventions
-description: Use when modifying src/lib infrastructure modules, request/error/runtime wiring, utility helpers, shared errors, response serialization, transport error behavior, or ABI assets.
+description: Use when modifying apps/web/src/lib infrastructure modules, request/error/runtime wiring, utility helpers, shared errors, response serialization, transport error behavior, or ABI assets.
 ---
 
 # Lib Infrastructure Conventions
 
 ## Scope
 
-Applies to `src/lib/**`.
+Applies to `apps/web/src/lib/**`.
 
 ## Key Directories
 
@@ -20,11 +20,11 @@ Applies to `src/lib/**`.
 
 ## Hard Modification Policy
 
-By default, only `src/lib/utils/**` and `src/lib/abis/**` should be modified.
+By default, only `apps/web/src/lib/utils/**` and `apps/web/src/lib/abis/**` should be modified.
 
-Do not modify `src/lib/utils/shadcn/**`; treat it as shadcn support code.
+Do not modify `apps/web/src/lib/utils/shadcn/**`; treat it as shadcn support code.
 
-For `src/lib/common/**`, `src/lib/http/**`, and `src/lib/runtime/**`:
+For `apps/web/src/lib/common/**`, `apps/web/src/lib/http/**`, and `apps/web/src/lib/runtime/**`:
 
 - Treat as foundational infrastructure.
 - Change only for explicit new cross-layer business requirements.
@@ -54,7 +54,7 @@ For `src/lib/common/**`, `src/lib/http/**`, and `src/lib/runtime/**`:
 9. Retain the public `httpRequest` template capability with its symbol-level `@public` tag and
    rule-specific React Doctor directive, not dummy consumers or file-wide unused-export exclusions.
 10. Both QueryCache and MutationCache bridge failures to `errorStore`. Do not replace this with
-    unhandled-rejection listeners or duplicate hook-level toasts; see `src/hooks/README.md`.
+    unhandled-rejection listeners or duplicate hook-level toasts; see `apps/web/src/hooks/README.md`.
 
 Add a shared error class only when multiple call sites need the same semantics or when transport/response handling depends on its fields.
 
@@ -68,7 +68,7 @@ Add a shared error class only when multiple call sites need the same semantics o
 ## Review Checklist
 
 - Edit location respects modification policy.
-- `src/lib/utils/shadcn/**` is unchanged.
+- `apps/web/src/lib/utils/shadcn/**` is unchanged.
 - Transport/error/response wiring stays consistent.
 - Infra-core changes (if any) are justified and scoped.
 - Errors are not swallowed or converted into successful data.
@@ -77,5 +77,5 @@ Add a shared error class only when multiple call sites need the same semantics o
 
 ## References
 
-- `src/lib/README.md`
-- `src/api/README.md`
+- `apps/web/src/lib/README.md`
+- `apps/web/src/api/README.md`

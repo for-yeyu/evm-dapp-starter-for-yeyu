@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, test } from 'vite-plus/test'
 import { formatLongText, formatNumber, formatTime } from '../formatters'
 
 describe('formatTime', () => {

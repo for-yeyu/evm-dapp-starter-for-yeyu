@@ -1,14 +1,14 @@
 ---
 name: api-conventions
-description: Use when creating or updating src/api request functions, contracts, direct module imports, query/mutation separation, and HTTP transport choices; combine with app-router-conventions for local src/app/api endpoints.
+description: Use when creating or updating apps/web/src/api request functions, contracts, direct module imports, query/mutation separation, and HTTP transport choices; combine with app-router-conventions for local apps/web/src/app/api endpoints.
 ---
 
 # API Conventions
 
 ## Scope
 
-Applies to HTTP requests in `src/api/**`. Chain RPC, signing, and transaction receipt tracking use
-focused `src/hooks/web3` hooks over wagmi/viem. Do not force these
+Applies to HTTP requests in `apps/web/src/api/**`. Chain RPC, signing, and transaction receipt tracking use
+focused `apps/web/src/hooks/web3` hooks over wagmi/viem. Do not force these
 operations through ky or create HTTP API modules solely to wrap wagmi hooks.
 
 ## Domain Structure
@@ -16,7 +16,7 @@ operations through ky or create HTTP API modules solely to wrap wagmi hooks.
 Each domain follows:
 
 ```text
-src/api/<domain>/
+apps/web/src/api/<domain>/
   types/
   query/      # optional
   mutation/   # optional
@@ -35,8 +35,8 @@ Rules:
 
 All HTTP request functions must use wrapped ky helpers from `@/lib/http/ky`:
 
-1. Use `apiRequest` for endpoints under `src/app/api/**`.
-2. Use `httpRequest` for non-`src/app/api/**` endpoints.
+1. Use `apiRequest` for endpoints under `apps/web/src/app/api/**`.
+2. Use `httpRequest` for non-`apps/web/src/app/api/**` endpoints.
 3. Do not use direct `fetch`, raw `ky`, or ad-hoc transport logic.
 
 ## Client Boundary Rule
@@ -45,7 +45,7 @@ Client components must not call API endpoints directly.
 
 Required chain:
 
-`Client Component -> src/hooks -> src/api -> apiRequest/httpRequest`
+`Client Component -> apps/web/src/hooks -> apps/web/src/api -> apiRequest/httpRequest`
 
 ## Workflow
 
@@ -66,6 +66,6 @@ Required chain:
 
 ## References
 
-- `src/api/README.md`
-- `src/hooks/README.md`
-- `src/lib/README.md`
+- `apps/web/src/api/README.md`
+- `apps/web/src/hooks/README.md`
+- `apps/web/src/lib/README.md`

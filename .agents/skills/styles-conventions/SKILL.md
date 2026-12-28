@@ -1,20 +1,20 @@
 ---
 name: styles-conventions
-description: Use when adding global styles, font setup, or CSS imports under src/styles.
+description: Use when adding global styles, font setup, or CSS imports under apps/web/src/styles.
 ---
 
 # Styles Conventions
 
 ## Scope
 
-Applies to `src/styles/**`.
+Applies to `apps/web/src/styles/**`.
 
 ## Hard Rules
 
-1. Do not manually modify `src/styles/shadcn.css`.
-2. Configure fonts through `src/styles/fonts.ts`.
-3. For custom CSS, create a new `.css` file in `src/styles`.
-4. Import custom style files from `src/styles/index.css`.
+1. Do not manually modify `apps/web/src/styles/shadcn.css`.
+2. Configure fonts through `apps/web/src/styles/fonts.ts`.
+3. For custom CSS, create a new `.css` file in `apps/web/src/styles`.
+4. Import custom style files from `apps/web/src/styles/index.css`.
 
 Example:
 
@@ -38,4 +38,4 @@ Example:
 
 ## References
 
-- `src/styles/README.md`
+- `apps/web/src/styles/README.md`

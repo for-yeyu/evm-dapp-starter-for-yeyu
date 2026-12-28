@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vite-plus/test'
 import { amountToRawAmount, notNullish, rawAmountToAmount } from '../misc'
 
 describe('rawAmountToAmount', () => {

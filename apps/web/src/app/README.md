@@ -18,7 +18,8 @@ src/app/
   not-found.tsx           # Not-found entry
 ```
 
-The template ships only the home route. Add `api/` route handlers and business routes when needed.
+The template ships the home route and a Hono catch-all API adapter. Add business routes under
+`src/server/hono` instead of placing backend logic in `src/app/api`.
 
 ## Responsibilities
 
@@ -27,6 +28,9 @@ The template ships only the home route. Add `api/` route handlers and business r
 - Define route entry points (`page.tsx`, `layout.tsx`, route handlers).
 - Keep route files minimal and declarative.
 - Prefer wiring imports and composition only.
+
+The `src/app/api/[[...route]]/route.ts` file is the single Hono adapter for API requests. Backend
+routes and services belong under `src/server/hono`.
 
 ### `src/ui/app/*`
 

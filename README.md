@@ -7,26 +7,40 @@ A Next.js + React Query + wagmi starter focused on clean layering:
 - `api` contains HTTP request functions.
 - `hooks/api` wraps HTTP requests; `hooks/web3` wraps wagmi/viem chain and wallet actions.
 
+## Monorepo
+
+This repository uses Vite Plus, a pnpm-backed workspace, and Turborepo. The deployable web application lives in
+`apps/web` and contains both the Next.js UI and the Hono API adapter, so it can be deployed as one
+Vercel Project. Vite Plus owns formatting, linting, type checking, and Vitest inside the web
+workspace. Root scripts delegate those tasks through Turborepo.
+
+For Vercel, set the project Root Directory to `apps/web`. For local development, run `vp run --filter ./apps/web dev` from
+the repository root.
+
+The web package uses Next.js for development. Use the `vp run --filter ./apps/web dev` workspace
+script instead of `vp -C apps/web dev`, because the latter invokes Vite Plus's built-in Vite server
+and does not start Next.js.
+
 ## Template Scope
 
 The default source tree contains infrastructure and a minimal home page, not runnable business demos.
 Wallet connection, chain switching, providers, HTTP/error handling, config validation, styles, and
 infrastructure tests are included. No example cleanup step is needed.
 
-`src/api` and `src/hooks` start with documentation only. Create API domains, hooks, and local route
+`apps/web/src/api` and `apps/web/src/hooks` start with documentation only. Create API domains, hooks, and local route
 handlers when a real feature needs them; do not add empty feature folders in advance.
 
 Documentation uses a hypothetical `profile` feature to explain the request chain:
 
 ```text
-src/ui/app/profile/profile-details.tsx
--> src/hooks/api/profile/query/use-profile.ts
--> src/api/profile/query/get-profile.ts
--> src/app/api/profile/route.ts
+apps/web/src/ui/app/profile/profile-details.tsx
+-> apps/web/src/hooks/api/profile/query/use-profile.ts
+-> apps/web/src/api/profile/query/get-profile.ts
+-> apps/web/src/app/api/profile/route.ts
 ```
 
-These are documentation examples, not shipped routes. See `src/ui/README.md`, `src/hooks/README.md`,
-and `src/api/README.md` for the corresponding snippets.
+These are documentation examples, not shipped routes. See `apps/web/src/ui/README.md`, `apps/web/src/hooks/README.md`,
+and `apps/web/src/api/README.md` for the corresponding snippets.
 
 ## Runtime Requirements
 
@@ -40,7 +54,7 @@ and `src/api/README.md` for the corresponding snippets.
 1. Install the locked dependencies yourself with `vp install --frozen-lockfile`.
 2. Set your app name and your own WalletConnect project ID in the matching env file. The shipped
    ID is template metadata, not the identity of your new product.
-3. Review `src/configs/chains.ts`: development currently uses Sepolia/Arbitrum Sepolia, production
+3. Review `apps/web/src/configs/chains.ts`: development currently uses Sepolia/Arbitrum Sepolia, production
    uses Ethereum/Arbitrum. Configure real contract addresses and RPC endpoints for your product.
 4. Set `NEXT_PUBLIC_ENVIRONMENT` deliberately for previews; Next's runtime mode is not the product
    network selector. Use ignored `.env.development.local`/`.env.production.local` for local overrides.
@@ -50,36 +64,20 @@ and `src/api/README.md` for the corresponding snippets.
 
 ## Common Commands
 
-For local maintainers:
+Run the basic Web workspace commands from the repository root:
 
 ```bash
-vp run dev
-vp run build
-vp run start
-vp check
-vp check --fix
-vp fmt
-vp lint
-vp test run
-vp test
-vp test run --coverage
-vp run knip
+vp run -w web:dev
+vp run -w web:build
+vp run -w web:start
+vp run -w web:test
 ```
 
-Agents should follow `AGENTS.md` command restrictions instead of running project scripts directly.
+Knip is a repository-level tool:
 
-`knip.json` registers `doctor.config.ts` as a tool entry point and excludes unused export reports
-for generated shadcn primitives. Other Knip checks remain enabled for those files.
-The supported external transport `httpRequest` is tagged `@public`, so Knip does not report it as
-unused before an application adds an external API consumer. This exception is scoped to one export.
-The declaration also has a rule-specific React Doctor directive for the same template API boundary.
-
-## Dependency Updates
-
-Renovate manages dependency update pull requests through `renovate.json`. Install the Renovate
-GitHub App for the repository to enable scheduled updates and the dependency dashboard. Vite+,
-Vitest, React, Next.js, and Node.js type definitions use dedicated grouping rules so related
-updates arrive together.
+```bash
+vp run -w knip
+```
 
 ## Testing
 
@@ -89,7 +87,7 @@ Vitest covers functions and API behavior only. UI pages, React components, brows
 Tests are colocated with the source module in a nested `test/` directory:
 
 ```text
-src/
+apps/web/src/
   configs/
     validator/
       app.ts
@@ -103,14 +101,15 @@ src/
           misc.test.ts
 ```
 
-Keep one test file focused on the matching source module. Use `vp test` for a one-time local or
-CI run, `vp test --watch` while developing, and `vp test --coverage` to inspect coverage.
+Keep one test file focused on the matching source module. Use `vp -C apps/web test run` for a one-time local or
+CI run, `vp -C apps/web test` while developing, and `vp -C apps/web test run --coverage` to inspect coverage.
 
 ## Architecture Overview
 
 ```text
-src/
+apps/web/src/
   app/        # Next.js route entries (thin layer)
+  server/     # Hono server application and backend services
   ui/         # UI implementation (pages + shared components)
   api/        # HTTP functions by domain (query/mutation/types)
   hooks/      # HTTP React Query hooks + focused wagmi/viem web3 hooks
@@ -122,13 +121,15 @@ src/
 ## Core Layering Rules
 
 1. Client page components must not call network requests directly.
-2. Client pages/components call hooks in `src/hooks`.
-3. HTTP hooks call request functions in `src/api`; web3 hooks use wagmi/viem directly.
-4. `src/api` uses wrapped ky request helpers only:
-   - `apiRequest` for `src/app/api/**` endpoints
+2. Client pages/components call hooks in `apps/web/src/hooks`.
+3. HTTP hooks call request functions in `apps/web/src/api`; web3 hooks use wagmi/viem directly.
+4. `apps/web/src/api` uses wrapped ky request helpers only:
+   - `apiRequest` for `apps/web/src/app/api/**` endpoints
    - `httpRequest` for external endpoints
-5. `src/app` should stay minimal and route-focused; page implementation lives in `src/ui/app`.
-6. Do not put RPC calls, signatures, or wallet transactions through ky. Track receipts separately
+5. Hono API business logic lives in `apps/web/src/server/hono`; `apps/web/src/app/api/[[...route]]/route.ts` only
+   adapts Hono to the Next.js App Router and Vercel Functions.
+6. `apps/web/src/app` should stay minimal and route-focused; page implementation lives in `apps/web/src/ui/app`.
+7. Do not put RPC calls, signatures, or wallet transactions through ky. Track receipts separately
    from submission and isolate account/chain-sensitive caches.
 
 ## Documentation Index
@@ -138,10 +139,10 @@ All project architecture docs:
 - `AGENTS.md`: Agent-specific command, code style, and workflow instructions
 - `.agents/skills/*/SKILL.md`: Modular agent conventions for project layers
 - `.agents/skills/testing-conventions/SKILL.md`: Function and API testing conventions
-- `src/app/README.md`: App Router entry-layer conventions
-- `src/ui/README.md`: UI structure and component organization
-- `src/api/README.md`: API request layer rules
-- `src/hooks/README.md`: Hook layer and React Query conventions
-- `src/configs/README.md`: Env validation and domain config boundaries
-- `src/lib/README.md`: Infrastructure modules and change policy
-- `src/styles/README.md`: Style entry and CSS extension rules
+- `apps/web/src/app/README.md`: App Router entry-layer conventions
+- `apps/web/src/ui/README.md`: UI structure and component organization
+- `apps/web/src/api/README.md`: API request layer rules
+- `apps/web/src/hooks/README.md`: Hook layer and React Query conventions
+- `apps/web/src/configs/README.md`: Env validation and domain config boundaries
+- `apps/web/src/lib/README.md`: Infrastructure modules and change policy
+- `apps/web/src/styles/README.md`: Style entry and CSS extension rules

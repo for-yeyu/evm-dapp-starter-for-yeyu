@@ -4,7 +4,8 @@ catalog:
   vite-plus: 1.12.0
   '@vitest/coverage-v8': 5.1.2
 packages:
-  - .
+  - apps/*
+  - packages/*
 allowBuilds:
   bufferutil: true
   esbuild: true
