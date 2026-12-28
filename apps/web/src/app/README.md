@@ -18,8 +18,7 @@ src/app/
   not-found.tsx           # Not-found entry
 ```
 
-The template ships the home route and a Hono catch-all API adapter. Add business routes under
-`src/server/hono` instead of placing backend logic in `src/app/api`.
+The template ships the home route. The Hono backend lives in the separate `apps/api` workspace.
 
 ## Responsibilities
 
@@ -29,8 +28,8 @@ The template ships the home route and a Hono catch-all API adapter. Add business
 - Keep route files minimal and declarative.
 - Prefer wiring imports and composition only.
 
-The `src/app/api/[[...route]]/route.ts` file is the single Hono adapter for API requests. Backend
-routes and services belong under `src/server/hono`.
+The Hono backend lives in the separate `apps/api` workspace. Keep this Next.js app focused on
+pages and framework route entries.
 
 ### `src/ui/app/*`
 
@@ -40,10 +39,10 @@ routes and services belong under `src/server/hono`.
 
 ## API Route Testing
 
-API route handlers are tested as functions and do not require page rendering:
+Next.js route handlers are tested as functions and do not require page rendering:
 
 ```text
-src/app/api/profile/
+apps/api/src/routes/
   route.ts
   test/
     route.test.ts
@@ -52,7 +51,7 @@ src/app/api/profile/
 This is an illustrative layout for a future endpoint, not a preinstalled API route.
 
 Cover successful responses, known `BaseError` responses, and unexpected error responses through the
-handler's public response contract. Keep route tests focused on handler behavior and leave shared
+handler public response contract. Keep route tests focused on handler behavior and leave shared
 serialization details to tests for `src/lib/http/next.ts`.
 
 ## Naming And Export Rules

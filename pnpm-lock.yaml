@@ -267,6 +267,19 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@24.19.5)(@vitest/browser-preview@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@24.19.5)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
 
+  apps/api:
+    dependencies:
+      '@hono/node-server':
+        specifier: ^1.19.9
+        version: 1.19.20(hono@5.0.6)
+      hono:
+        specifier: ^5.0.6
+        version: 5.0.6
+    devDependencies:
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
   apps/web:
     dependencies:
       '@base-ui/react':
@@ -275,9 +288,6 @@ importers:
       '@cfx-kit/wallet-avatar':
         specifier: ^0.0.5
         version: 0.0.5
-      '@hono/vercel':
-        specifier: ^1.0.1
-        version: 1.0.1(hono@5.0.6)
       '@rainbow-me/rainbowkit':
         specifier: ^2.2.11
         version: 2.2.11(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)(viem@2.58.15(typescript@7.1.2)(zod@4.6.7))(wagmi@3.7.12(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)(viem@2.58.15(typescript@7.1.2)(zod@4.6.7)))
@@ -308,9 +318,6 @@ importers:
       date-fns-tz:
         specifier: ^3.2.0
         version: 3.2.0(date-fns@4.4.0)
-      hono:
-        specifier: ^5.0.6
-        version: 5.0.6
       ky:
         specifier: ^2.3.0
         version: 2.3.0
@@ -563,11 +570,11 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@hono/vercel@1.0.1':
-    resolution: {integrity: sha512-2g9P7VOHB7k99t20vZd6Mv8Pvq/PwgTYI29NBgDPohUy4KNceylHW7hCSrD7Q8XrbFo0p+Na2ScymTFDCRX3Uw==}
-    engines: {node: '>=16.9.0'}
+  '@hono/node-server@1.19.20':
+    resolution: {integrity: sha512-b9Pd/OQ0/jmr0G1ai8plJ2DIYopm+7sKq6c5SVw7prr70dTObLso9lPIstkZuz3FXT4U4bD82bYY6/pwfIUsng==}
+    engines: {node: '>=18.14.1'}
     peerDependencies:
-      hono: '>=4.13.9 || ^5.0.0-0'
+      hono: ^4
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -3583,7 +3590,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@hono/vercel@1.0.1(hono@5.0.6)':
+  '@hono/node-server@1.19.20(hono@5.0.6)':
     dependencies:
       hono: 5.0.6
 

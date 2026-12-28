@@ -1,11 +1,11 @@
 {
-  "name": "@evm-dapp-starter/web",
+  "name": "web",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 2233",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 2233",
     "typecheck": "vp check --no-fmt --no-lint",
     "lint": "vp lint",
     "format": "vp fmt",
@@ -20,7 +20,6 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@cfx-kit/wallet-avatar": "^0.0.5",
-    "@hono/vercel": "^1.0.1",
     "@rainbow-me/rainbowkit": "^2.2.11",
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query": "^5.108.10",
@@ -31,7 +30,6 @@
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
-    "hono": "^5.0.6",
     "ky": "^2.3.0",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",

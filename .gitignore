@@ -39,3 +39,4 @@ refer
 .pnpm
 .pnpm-store
 .vitest/
+.turbo/

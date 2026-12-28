@@ -14,7 +14,7 @@ Included:
 - Pure functions and formatters.
 - Environment validators.
 - API request functions in `apps/web/src/api`.
-- API route handlers in `apps/web/src/app/api`.
+- Hono API routes in `apps/api/src/routes`.
 - HTTP wrappers, error classes, and response helpers in `apps/web/src/lib`.
 
 Excluded by default:

@@ -45,7 +45,7 @@ src/lib/
 ### `http/`
 
 - `ky.ts`: public `apiRequest` and `httpRequest` helpers with unified error conversion.
-- `next.ts`: `withResponse` wrapper for Next.js route handlers (`src/app/api/**`).
+- `next.ts`: `withResponse` wrapper for Next.js route handlers.
 - `react-query.ts`: shared `queryClient`; QueryCache and MutationCache bridge errors to `errorStore`.
 
 ### `runtime/`

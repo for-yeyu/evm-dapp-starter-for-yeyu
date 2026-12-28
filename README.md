@@ -36,7 +36,7 @@ Documentation uses a hypothetical `profile` feature to explain the request chain
 apps/web/src/ui/app/profile/profile-details.tsx
 -> apps/web/src/hooks/api/profile/query/use-profile.ts
 -> apps/web/src/api/profile/query/get-profile.ts
--> apps/web/src/app/api/profile/route.ts
+-> apps/api/src/routes/profile.ts
 ```
 
 These are documentation examples, not shipped routes. See `apps/web/src/ui/README.md`, `apps/web/src/hooks/README.md`,
@@ -109,13 +109,16 @@ CI run, `vp -C apps/web test` while developing, and `vp -C apps/web test run --c
 ```text
 apps/web/src/
   app/        # Next.js route entries (thin layer)
-  server/     # Hono server application and backend services
   ui/         # UI implementation (pages + shared components)
   api/        # HTTP functions by domain (query/mutation/types)
   hooks/      # HTTP React Query hooks + focused wagmi/viem web3 hooks
   configs/    # Domain runtime config and build-time env validation
   lib/        # Infrastructure layer (errors/http/runtime/web3/utils)
   styles/     # Global style entry, shadcn base css, fonts
+apps/api/src/
+  app.ts      # Hono API application assembly
+  routes/     # HTTP route modules
+  lib/        # Server-only infrastructure
 ```
 
 ## Core Layering Rules
@@ -124,10 +127,9 @@ apps/web/src/
 2. Client pages/components call hooks in `apps/web/src/hooks`.
 3. HTTP hooks call request functions in `apps/web/src/api`; web3 hooks use wagmi/viem directly.
 4. `apps/web/src/api` uses wrapped ky request helpers only:
-   - `apiRequest` for `apps/web/src/app/api/**` endpoints
+   - `apiRequest` for the standalone Hono API
    - `httpRequest` for external endpoints
-5. Hono API business logic lives in `apps/web/src/server/hono`; `apps/web/src/app/api/[[...route]]/route.ts` only
-   adapts Hono to the Next.js App Router and Vercel Functions.
+5. Hono API business logic and the Node.js entry live in `apps/api/src`.
 6. `apps/web/src/app` should stay minimal and route-focused; page implementation lives in `apps/web/src/ui/app`.
 7. Do not put RPC calls, signatures, or wallet transactions through ky. Track receipts separately
    from submission and isolate account/chain-sensitive caches.

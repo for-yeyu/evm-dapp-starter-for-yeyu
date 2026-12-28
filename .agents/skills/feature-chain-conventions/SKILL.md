@@ -1,6 +1,6 @@
 ---
 name: feature-chain-conventions
-description: Use when implementing, planning, or reviewing feature work that may span apps/web/src/app, apps/web/src/ui, apps/web/src/hooks, apps/web/src/api, apps/web/src/app/api route handlers, apps/web/src/configs, apps/web/src/lib, or apps/web/src/styles; use to decide which project layers and convention skills should be applied.
+description: Use when implementing, planning, or reviewing feature work that may span apps/web/src/app, apps/web/src/ui, apps/web/src/hooks, apps/web/src/api, apps/api, apps/web/src/configs, apps/web/src/lib, or apps/web/src/styles; use to decide which project layers and convention skills should be applied.
 ---
 
 # Feature Chain Conventions
@@ -15,8 +15,8 @@ Canonical HTTP data flow:
 apps/web/src/ui/app page/component
 -> apps/web/src/hooks/api query|mutation hook
 -> apps/web/src/api query|mutation request function
--> apps/web/src/app/api/[[...route]]/route.ts
--> apps/web/src/server/hono route or external service
+-> apps/api/src/server.ts
+-> apps/api/src route or external service
 -> apps/web/src/lib/http/configs/errors infrastructure
 ```
 
@@ -45,8 +45,7 @@ apps/web/src/app/<route>/page.tsx
 - `apps/web/src/ui/**`: page UI, user interactions, providers, shared UI, SVG components.
 - `apps/web/src/hooks/**`: React hooks; API hooks are the only client-side path to request functions.
 - `apps/web/src/api/**`: typed HTTP request functions and API contracts.
-- `apps/web/src/app/api/**`: thin Next.js adapters for server routes.
-- `apps/web/src/server/**`: Hono routes, middleware, services, and server-only business logic.
+- `apps/api/src/**`: Hono routes, middleware, services, and server-only business logic.
 - `apps/web/src/configs/**`: validated runtime config entry points.
 - `apps/web/src/lib/**`: foundational HTTP, error, runtime, web3, and utility code.
 - `apps/web/src/styles/**`: global style entry, font setup, and global CSS.
@@ -56,8 +55,7 @@ apps/web/src/app/<route>/page.tsx
 - New page or route entry: use `app-router-conventions` and `ui-conventions`.
 - HTTP data fetching or mutations: use `hooks-conventions` and `api-conventions`.
 - Chain RPC or wallet actions: use `hooks-conventions`; use `configs-conventions` for addresses/chains and `lib-infrastructure-conventions` for ABI or shared web3 wiring.
-- Next route handler under `apps/web/src/app/api`: use `app-router-conventions` and `lib-infrastructure-conventions` when the adapter or shared error behavior changes.
-- Hono route or middleware under `apps/web/src/server`: use `app-router-conventions` for the adapter boundary and `lib-infrastructure-conventions` for shared server infrastructure.
+- Hono route or middleware under `apps/api/src`: use `app-router-conventions` for the adapter boundary and `lib-infrastructure-conventions` for shared server infrastructure.
 - Env/config changes: use `configs-conventions`.
 - Shared utility, error, HTTP, runtime, or web3 changes: use `lib-infrastructure-conventions`.
 - Global CSS or fonts: use `styles-conventions`.

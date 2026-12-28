@@ -44,7 +44,7 @@ src/api/
 
 All HTTP request functions in `src/api` must use wrapped request helpers from `@/lib/http/ky`.
 
-1. Use `apiRequest` for Next.js route handlers under `src/app/api/**`.
+1. Use `apiRequest` for the standalone Hono API.
 2. Use `httpRequest` for external endpoints.
 3. Do not use direct `fetch`, raw `ky`, or other ad-hoc request approaches inside `src/api`.
 
@@ -67,7 +67,7 @@ export async function getProfile(): Promise<GetProfileResult> {
 }
 ```
 
-The matching illustrative `src/app/api/profile/route.ts` uses the shared response wrapper:
+The matching illustrative `apps/api/src/routes/profile.ts` uses the shared response wrapper:
 
 ```ts
 import type { GetProfileResult } from '@/api/profile/types/get-profile-result'
@@ -119,7 +119,7 @@ import { getProfile } from '@/api/profile/query/get-profile'
 2. Add request functions under `query`/`mutation`.
 3. Define shared contracts in named files under `types`.
 4. Import functions and contracts from concrete files.
-5. Use `apiRequest` for `src/app/api/**` endpoints.
+5. Use `apiRequest` for the standalone Hono API endpoints.
 
 ## Testing
 
@@ -156,7 +156,7 @@ itself or duplicate the implementation inside the test.
 - API functions are placed in `query` or `mutation` correctly.
 - Shared contracts are defined in named files under `types`.
 - Imports point to concrete files instead of folder-level `index.ts` barrels.
-- `src/app/api/**` endpoints use `apiRequest`.
+- Hono API endpoints use `apiRequest`.
 - External endpoints use `httpRequest`.
 - Client components consume API through hooks, not direct requests.
 - API tests are colocated in a nested `test/` directory and use matching `.test.ts` filenames.

@@ -1,13 +1,13 @@
 ---
 name: app-router-conventions
-description: Use when creating or modifying apps/web/src/app route entries, page/layout wrappers, framework boundary files, apps/web/src/app/api/** route handlers, and app-to-ui route mapping.
+description: Use when creating or modifying apps/web/src/app route entries, page/layout wrappers, framework boundary files, and app-to-ui route mapping.
 ---
 
 # App Router Conventions
 
 ## Scope
 
-Applies to `apps/web/src/app/**`, including page route entries and `apps/web/src/app/api/**/route.ts` handlers.
+Applies to `apps/web/src/app/**`, including page route entries and route handlers.
 
 ## Page Route Rules
 
@@ -38,27 +38,19 @@ apps/web/src/ui/app/(home)/index.tsx
 
 ## Route Handler Rules
 
-Applies to `apps/web/src/app/api/**/route.ts`.
+Applies to `apps/web/src/app/**/route.ts` only. The Hono server lives in `apps/api`, outside the
+Next.js App Router.
 
-1. Keep `apps/web/src/app/api/[[...route]]/route.ts` as the single Hono adapter for the API surface.
-2. Put Hono routes, middleware, and backend services under `apps/web/src/server/hono`.
-3. Do not return `NextResponse.json` directly from the Hono adapter.
-4. Do not add local `try`/`catch` blocks in Hono routes or middleware.
-5. Do not hide handler errors with alternate success values.
-6. When a route needs a secret, read it through a purpose-built server config module.
-7. Do not put page UI, React hooks, or client component logic in server routes.
-8. Do not call local `apps/web/src/api` request functions from server routes to reach the same app.
+1. Keep Next.js route files thin and focused on framework boundaries.
+2. Do not return `NextResponse.json` directly from feature route handlers when the shared response
+   helper applies.
+3. Do not add local `try`/`catch` blocks in feature route handlers.
+4. Do not hide handler errors with alternate success values.
+5. When a route needs a secret, read it through a purpose-built server config module.
+6. Do not put page UI, React hooks, or client component logic in route handlers.
 
-Keep the Next adapter thin:
-
-```ts
-import { handle } from '@hono/vercel'
-import { honoApp } from '@/server/hono/app'
-
-export const GET = handle(honoApp)
-```
-
-Add `export const runtime = 'edge'` only when the endpoint is compatible with and benefits from the Edge runtime.
+The Hono API is a separate workspace application. Add Hono routes under `apps/api/src/routes` and
+start it through `apps/api/src/server.ts`.
 
 ## Workflow
 
@@ -66,14 +58,14 @@ Add `export const runtime = 'edge'` only when the endpoint is compatible with an
 2. Add/update mirrored UI in `apps/web/src/ui/app/<route>/index.tsx`.
 3. Keep route entry minimal: import + return.
 4. Keep shared layout pieces in `apps/web/src/ui/app/layout` or route-local `layout/`.
-5. For API endpoints, add Hono routes under `apps/web/src/server/hono`, then expose them through the catch-all adapter.
+5. For API endpoints, add Hono routes under `apps/api/src/routes` and expose them through `apps/api/src/server.ts`.
 
 ## Review Checklist
 
 - Route file uses `Page`/`Layout` export naming.
 - Route file returns route-named UI component from `@/ui/app/...`.
 - Non-static styles are not introduced in `apps/web/src/app/**`.
-- The catch-all API adapter delegates to the Hono application.
+- The Hono server entry delegates to the Hono application.
 - Server config modules exist only when the app has real server-only values.
 - `apps/web/src/app` <-> `apps/web/src/ui/app` mapping remains one-to-one.
 

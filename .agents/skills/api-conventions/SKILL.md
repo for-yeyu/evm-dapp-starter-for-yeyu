@@ -1,6 +1,6 @@
 ---
 name: api-conventions
-description: Use when creating or updating apps/web/src/api request functions, contracts, direct module imports, query/mutation separation, and HTTP transport choices; combine with app-router-conventions for local apps/web/src/app/api endpoints.
+description: Use when creating or updating apps/web/src/api request functions, contracts, direct module imports, query/mutation separation, and HTTP transport choices.
 ---
 
 # API Conventions
@@ -35,8 +35,8 @@ Rules:
 
 All HTTP request functions must use wrapped ky helpers from `@/lib/http/ky`:
 
-1. Use `apiRequest` for endpoints under `apps/web/src/app/api/**`.
-2. Use `httpRequest` for non-`apps/web/src/app/api/**` endpoints.
+1. Use `apiRequest` for endpoints under `api/**`.
+2. Use `httpRequest` for non-`api/**` endpoints.
 3. Do not use direct `fetch`, raw `ky`, or ad-hoc transport logic.
 
 ## Client Boundary Rule
