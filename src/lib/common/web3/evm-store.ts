@@ -23,12 +23,12 @@ const toSupportedChainId = (chainId: number): SupportedChainId =>
     ? (chainId as SupportedChainId)
     : defaultChainId
 
-export const evmStore = createStore<EvmStoreState>()(set => ({
+export const evmStore = createStore<EvmStoreState>()((set) => ({
   chainId: defaultChainId,
   connectorChainId: undefined,
   connectorAccount: undefined,
-  setChainId: chainId => set({ chainId: toSupportedChainId(chainId) }),
-  setConnectionResult: connectionResult =>
+  setChainId: (chainId) => set({ chainId: toSupportedChainId(chainId) }),
+  setConnectionResult: (connectionResult) =>
     set({
       connectorChainId: connectionResult.chainId,
       connectorAccount: connectionResult.address,

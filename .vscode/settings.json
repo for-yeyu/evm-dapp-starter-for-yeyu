@@ -1,28 +1,24 @@
 {
   // Built-in settings
   "editor.codeActionsOnSave": {
-    "source.fixAll.biome": "explicit",
-    "source.organizeImports.biome": "explicit",
     "source.fixAll.oxc": "explicit"
   },
-  "editor.defaultFormatter": "biomejs.biome",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
   "editor.quickSuggestions": { "strings": true },
   "editor.suggest.snippetsPreventQuickSuggestions": false,
   "explorer.sortOrderLexicographicOptions": "upper",
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .editorconfig",
+    "vite.config.ts": "postcss.config.mjs, vitest.setup.ts",
+    "tsconfig.json": "next-env.d.ts, tsconfig.tsbuildinfo",
+    ".gitignore": ".gitattributes",
+    ".env": ".env.*"
+  },
   "js/ts.preferences.quoteStyle": "single",
 
-  // Language-specific formatter settings
-  "[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
-  "[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
-  "[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
-  "[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
-  "[json]": { "editor.defaultFormatter": "biomejs.biome" },
-  "[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
-  "[css]": { "editor.defaultFormatter": "biomejs.biome" },
-
   // Extensions settings
-  "prettier.enable": false,
   "tailwindCSS.classAttributes": ["class", "className", ".*Class", ".*ClassName", "classNames"],
   "tailwindCSS.experimental.classRegex": [
     [

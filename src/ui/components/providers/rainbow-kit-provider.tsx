@@ -7,7 +7,7 @@ import { useEvmStore } from '@/lib/common/web3/evm-store'
 import { AccountIcon } from '../shared/account-icon'
 
 export const RainbowKitProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  const chainId = useEvmStore(state => state.chainId)
+  const chainId = useEvmStore((state) => state.chainId)
 
   return (
     <Provider

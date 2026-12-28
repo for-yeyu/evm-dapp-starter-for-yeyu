@@ -11,7 +11,7 @@ import { AccountIcon } from '@/ui/components/shared/account-icon'
 import { Button } from '@/ui/shadcn/button'
 
 export const Connect: FC<ComponentProps<'div'>> = ({ className, ...props }) => {
-  const account = useEvmStore(state => state.connectorAccount)
+  const account = useEvmStore((state) => state.connectorAccount)
 
   const { openConnectModal } = useConnectModal()
 

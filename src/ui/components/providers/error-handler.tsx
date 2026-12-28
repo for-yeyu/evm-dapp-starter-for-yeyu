@@ -1,17 +1,17 @@
-"use client";
+'use client'
 
-import type { FC, MutableRefObject } from "react";
-import { useEffect, useRef } from "react";
-import { toast } from "sonner";
-import { BaseError } from "@/lib/common/errors/base";
-import { errorStore } from "@/lib/common/errors/error-store";
-import { initializeErrorStore } from "@/lib/runtime/init-error-store";
+import type { FC, MutableRefObject } from 'react'
+import { useEffect, useRef } from 'react'
+import { toast } from 'sonner'
+import { BaseError } from '@/lib/common/errors/base'
+import { errorStore } from '@/lib/common/errors/error-store'
+import { initializeErrorStore } from '@/lib/runtime/init-error-store'
 
 function clearTimeouts(timeoutIds: Set<number>) {
   for (const timeoutId of timeoutIds) {
-    window.clearTimeout(timeoutId);
+    window.clearTimeout(timeoutId)
   }
-  timeoutIds.clear();
+  timeoutIds.clear()
 }
 
 function scheduleMessageRelease(
@@ -20,11 +20,11 @@ function scheduleMessageRelease(
   timeoutIds: Set<number>,
 ) {
   const timeoutId = window.setTimeout(() => {
-    timeoutIds.delete(timeoutId);
-    delete recentMessages.current[message];
-  }, 1000);
+    timeoutIds.delete(timeoutId)
+    delete recentMessages.current[message]
+  }, 1000)
 
-  timeoutIds.add(timeoutId);
+  timeoutIds.add(timeoutId)
 }
 
 function reportBaseError(
@@ -33,32 +33,32 @@ function reportBaseError(
   timeoutIds: Set<number>,
 ) {
   const timeoutId = window.setTimeout(() => {
-    timeoutIds.delete(timeoutId);
+    timeoutIds.delete(timeoutId)
 
     if (error.handled) {
-      return;
+      return
     }
 
-    error.handled = true;
+    error.handled = true
 
     if (recentMessages.current[error.message] === true) {
-      return;
+      return
     }
 
-    recentMessages.current[error.message] = true;
-    toast.error(error.message);
-    scheduleMessageRelease(error.message, recentMessages, timeoutIds);
-  });
+    recentMessages.current[error.message] = true
+    toast.error(error.message)
+    scheduleMessageRelease(error.message, recentMessages, timeoutIds)
+  })
 
-  timeoutIds.add(timeoutId);
+  timeoutIds.add(timeoutId)
 
   if (error.needFix) {
-    console.error(error);
-    return;
+    console.error(error)
+    return
   }
 
   // oxlint-disable-next-line no-console -- intentional logging for non-critical errors
-  console.log(error);
+  console.log(error)
 }
 
 function reportError(
@@ -67,48 +67,48 @@ function reportError(
   timeoutIds: Set<number>,
 ) {
   if (error instanceof BaseError) {
-    reportBaseError(error, recentMessages, timeoutIds);
-    return;
+    reportBaseError(error, recentMessages, timeoutIds)
+    return
   }
 
-  console.error(error);
+  console.error(error)
 }
 
 function initializeErrorHandler(
   recentMessages: MutableRefObject<Partial<Record<string, boolean>>>,
   timeoutIds: Set<number>,
 ) {
-  const removeErrorStoreListeners = initializeErrorStore();
+  const removeErrorStoreListeners = initializeErrorStore()
   const unsubscribe = errorStore.subscribe((state) => {
-    const currentError = state.lastError;
+    const currentError = state.lastError
 
     if (currentError == null) {
-      return;
+      return
     }
 
-    state.setLastError(null);
-    reportError(currentError, recentMessages, timeoutIds);
-  });
+    state.setLastError(null)
+    reportError(currentError, recentMessages, timeoutIds)
+  })
 
   return () => {
-    unsubscribe();
-    removeErrorStoreListeners();
-    clearTimeouts(timeoutIds);
-    recentMessages.current = {};
-  };
+    unsubscribe()
+    removeErrorStoreListeners()
+    clearTimeouts(timeoutIds)
+    recentMessages.current = {}
+  }
 }
 
 export const ErrorHandler: FC = () => {
-  const recentMessages = useRef<Partial<Record<string, boolean>>>({});
-  const timeoutIds = useRef<Set<number> | null>(null);
+  const recentMessages = useRef<Partial<Record<string, boolean>>>({})
+  const timeoutIds = useRef<Set<number> | null>(null)
 
   useEffect(() => {
     if (timeoutIds.current === null) {
-      timeoutIds.current = new Set();
+      timeoutIds.current = new Set()
     }
 
-    return initializeErrorHandler(recentMessages, timeoutIds.current);
-  }, []);
+    return initializeErrorHandler(recentMessages, timeoutIds.current)
+  }, [])
 
-  return null;
-};
+  return null
+}

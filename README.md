@@ -30,9 +30,9 @@ and `src/api/README.md` for the corresponding snippets.
 
 ## Runtime Requirements
 
-- Default: Node.js `24`, declared in `.nvmrc`. Run `nvm use` if using nvm.
+- Default: Node.js `24`, declared in `devEngines.runtime` in `package.json`.
 - Minimum Node.js version: `>=22.22.1`.
-- pnpm `9.13.2`, pinned by `packageManager` in `package.json`.
+- pnpm `12.31.0`, pinned by `packageManager` in `package.json`.
 
 ## Initialize A Product
 

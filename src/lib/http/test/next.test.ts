@@ -1,130 +1,130 @@
-import type { NextRequest } from "next/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { TimeoutError } from "../../common/errors/request";
-import { withResponse } from "../next";
+import type { NextRequest } from 'next/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { TimeoutError } from '../../common/errors/request'
+import { withResponse } from '../next'
 
-const request = undefined as unknown as NextRequest;
+const request = undefined as unknown as NextRequest
 
 beforeEach(() => {
-  vi.spyOn(console, "error").mockImplementation(() => undefined);
-});
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+})
 
 afterEach(() => {
-  vi.restoreAllMocks();
-});
+  vi.restoreAllMocks()
+})
 
-describe("withResponse", () => {
-  it("returns a successful JSON response", async () => {
-    const handler = withResponse(() => ({ ok: true }));
-    const response = await handler(request);
+describe('withResponse', () => {
+  it('returns a successful JSON response', async () => {
+    const handler = withResponse(() => ({ ok: true }))
+    const response = await handler(request)
 
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ ok: true });
-    expect(console.error).not.toHaveBeenCalled();
-  });
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({ ok: true })
+    expect(console.error).not.toHaveBeenCalled()
+  })
 
-  it("returns only explicitly public data for expected business failures", async () => {
-    const error = new TimeoutError("Invalid request", {
-      data: { apiSecret: "private-value" },
-      publicData: { field: "name" },
-      cause: new Error("Database credentials: private-value"),
+  it('returns only explicitly public data for expected business failures', async () => {
+    const error = new TimeoutError('Invalid request', {
+      data: { apiSecret: 'private-value' },
+      publicData: { field: 'name' },
+      cause: new Error('Database credentials: private-value'),
       needFix: false,
-    });
+    })
     const handler = withResponse(() => {
-      throw error;
-    });
-    const response = await handler(request);
+      throw error
+    })
+    const response = await handler(request)
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(400)
     await expect(response.json()).resolves.toEqual({
-      name: "TimeoutError",
-      message: "Invalid request",
-      data: { field: "name" },
-    });
-    expect(console.error).not.toHaveBeenCalled();
-  });
+      name: 'TimeoutError',
+      message: 'Invalid request',
+      data: { field: 'name' },
+    })
+    expect(console.error).not.toHaveBeenCalled()
+  })
 
-  it("does not expose diagnostic data when public data is not specified", async () => {
+  it('does not expose diagnostic data when public data is not specified', async () => {
     const handler = withResponse(() => {
-      throw new TimeoutError("Invalid request", {
-        data: { apiSecret: "private-value" },
+      throw new TimeoutError('Invalid request', {
+        data: { apiSecret: 'private-value' },
         needFix: false,
-      });
-    });
-    const response = await handler(request);
+      })
+    })
+    const response = await handler(request)
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(400)
     await expect(response.json()).resolves.toEqual({
-      name: "TimeoutError",
-      message: "Invalid request",
+      name: 'TimeoutError',
+      message: 'Invalid request',
       data: null,
-    });
-  });
+    })
+  })
 
-  it("redacts BaseError failures that need fixing and logs the original error", async () => {
-    const error = new TimeoutError("Database credentials: private-value", {
-      data: { apiSecret: "private-value" },
-      publicData: { field: "name" },
-    });
+  it('redacts BaseError failures that need fixing and logs the original error', async () => {
+    const error = new TimeoutError('Database credentials: private-value', {
+      data: { apiSecret: 'private-value' },
+      publicData: { field: 'name' },
+    })
     const handler = withResponse(() => {
-      throw error;
-    });
-    const response = await handler(request);
+      throw error
+    })
+    const response = await handler(request)
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: "InternalServerError",
-      message: "Internal Server Error",
+      name: 'InternalServerError',
+      message: 'Internal Server Error',
       data: null,
-    });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith(error);
-  });
+    })
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
+  })
 
-  it("redacts regular errors and logs the original error", async () => {
-    const error = new Error("Database credentials: private-value");
+  it('redacts regular errors and logs the original error', async () => {
+    const error = new Error('Database credentials: private-value')
     const handler = withResponse(() => {
-      throw error;
-    });
-    const response = await handler(request);
+      throw error
+    })
+    const response = await handler(request)
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: "InternalServerError",
-      message: "Internal Server Error",
+      name: 'InternalServerError',
+      message: 'Internal Server Error',
       data: null,
-    });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith(error);
-  });
+    })
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
+  })
 
-  it("redacts unknown thrown values and logs the original value", async () => {
-    const error = { apiSecret: "private-value" };
+  it('redacts unknown thrown values and logs the original value', async () => {
+    const error = { apiSecret: 'private-value' }
     const handler = withResponse(() => {
-      throw error;
-    });
-    const response = await handler(request);
+      throw error
+    })
+    const response = await handler(request)
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: "InternalServerError",
-      message: "Internal Server Error",
+      name: 'InternalServerError',
+      message: 'Internal Server Error',
       data: null,
-    });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith(error);
-  });
+    })
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
+  })
 
-  it("redacts asynchronous handler failures", async () => {
-    const error = new Error("Database credentials: private-value");
+  it('redacts asynchronous handler failures', async () => {
+    const error = new Error('Database credentials: private-value')
     const handler = withResponse(async () => {
-      throw error;
-    });
-    const response = await handler(request);
+      throw error
+    })
+    const response = await handler(request)
 
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: "InternalServerError",
-      message: "Internal Server Error",
+      name: 'InternalServerError',
+      message: 'Internal Server Error',
       data: null,
-    });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith(error);
-  });
-});
+    })
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
+  })
+})

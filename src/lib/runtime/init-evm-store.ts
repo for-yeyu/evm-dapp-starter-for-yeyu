@@ -24,7 +24,7 @@ export function initializeEvmStore(): () => void {
     updateChainId()
 
     stopWatchingConnection = watchConnection(wagmiConfig, {
-      onChange: connection => {
+      onChange: (connection) => {
         evmStore.getState().setConnectionResult(connection)
       },
     })

@@ -27,7 +27,7 @@ When adding new global style behavior, follow this flow:
 3. Add an import in `index.css`, for example:
 
 ```css
-@import "./scrollbar.css";
+@import './scrollbar.css';
 ```
 
 This keeps `index.css` as the single style entry and avoids changing framework base files.

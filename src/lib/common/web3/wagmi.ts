@@ -29,7 +29,7 @@ export function convertMaybeEvmError(error: Error): Error {
     return new UnknownEvmError(error.shortMessage, { cause: error })
   }
   if (error instanceof ViemBaseError) {
-    if (error.walk(error => error instanceof ViemUserRejectedRequestError) != null) {
+    if (error.walk((error) => error instanceof ViemUserRejectedRequestError) != null) {
       return new UserRejectedRequestError(undefined, { cause: error })
     }
     return new UnknownEvmError(error.shortMessage, { cause: error })

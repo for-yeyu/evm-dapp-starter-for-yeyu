@@ -1,11 +1,11 @@
 pre-commit:
   commands:
     typecheck:
-      run: pnpm typecheck
+      run: vp run typecheck
     staged:
-      run: pnpm exec vp staged
+      run: vp staged
 
 commit-msg:
   commands:
     commitlint:
-      run: pnpm exec commitlint --edit {1}
+      run: vp exec commitlint --edit {1}

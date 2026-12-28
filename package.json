@@ -5,17 +5,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc",
+    "typecheck": "vp check --no-fmt --no-lint",
     "lint": "vp lint",
-    "lint:fix": "vp lint --fix",
-    "lint:react-doctor": "pnpm dlx react-doctor@latest -y",
+    "format": "vp fmt",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
     "test": "vp test run",
     "test:watch": "vp test",
     "test:coverage": "vp test run --coverage",
     "prepare": "lefthook install",
     "commit": "czg",
     "qwer": "czg",
-    "doctor": "pnpm dlx react-doctor@latest",
+    "doctor": "vp dlx react-doctor@latest",
     "knip": "knip"
   },
   "dependencies": {
@@ -62,9 +63,16 @@
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "catalog:"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.x",
+      "onFail": "download"
+    }
+  },
   "engines": {
     "node": ">=22.22.1",
-    "pnpm": ">=9"
+    "pnpm": ">=12"
   },
-  "packageManager": "pnpm@9.13.2"
+  "packageManager": "pnpm@12.31.0"
 }

@@ -6,9 +6,9 @@ type ErrorStoreState = {
   setLastError: (error: Error | null) => void
 }
 
-export const errorStore = createStore<ErrorStoreState>()(set => ({
+export const errorStore = createStore<ErrorStoreState>()((set) => ({
   lastError: null,
-  setLastError: error =>
+  setLastError: (error) =>
     set({
       lastError: error == null ? null : convertMaybeEvmError(error),
     }),
