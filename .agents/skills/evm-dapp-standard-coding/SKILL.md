@@ -1,6 +1,6 @@
 ---
 name: evm-dapp-standard-coding
-description: Use for any coding task in this repository to enforce layered architecture across apps/web/src/app, apps/web/src/ui, apps/web/src/api, apps/web/src/hooks, apps/web/src/configs, apps/web/src/lib, and apps/web/src/styles.
+description: Use for any coding task in this repository to enforce domain-colocated architecture across apps/web/src/app, apps/web/src/widgets, apps/web/src/domains, and apps/web/src/shared.
 ---
 
 # EVM DApp Standard Coding
@@ -11,53 +11,57 @@ Use this skill for any implementation, refactor, or review task in this reposito
 
 ## Architecture Contract
 
-1. `apps/web/src/app` is route-entry only.
-2. `apps/web/src/ui` implements pages and reusable UI.
-3. `apps/web/src/api` owns HTTP request functions; use wrapped ky for HTTP only.
-4. `apps/web/src/hooks/api` wraps HTTP functions; `apps/web/src/hooks/web3` wraps wagmi/viem chain and wallet actions.
-5. Client components must not request APIs directly.
-6. `apps/web/src/configs` owns domain runtime config and build-time env validation boundaries.
-7. `apps/web/src/lib` is infrastructure and should remain stable.
-8. `apps/web/src/styles` owns global style entry and CSS import wiring.
+1. `apps/web/src` contains four top-level directories only: `app`, `widgets`, `domains`, and `shared`.
+2. `apps/web/src/app` is a thin Next.js route-entry layer only.
+3. `apps/web/src/widgets/<widget>` holds cross-domain layout and composite blocks (Header, Sidebar, Footer).
+4. `apps/web/src/domains/<domain>` colocates each business domain's `components/`, `hooks/`, `api/`, `store/`, `types/`, `abis/`, and `utils/`.
+5. `apps/web/src/domains/<domain>/api` owns domain HTTP request functions using wrapped ky helpers (`apiRequest` / `httpRequest`).
+6. `apps/web/src/domains/<domain>/hooks` wraps HTTP request functions with React Query and wraps chain/wallet actions with wagmi/viem.
+7. Client components must not request HTTP APIs directly; they consume hooks from `hooks/`.
+8. `apps/web/src/shared/config` exposes validated public runtime config from `packages/config`.
+9. `apps/web/src/shared/lib` owns foundational HTTP, error, runtime, wagmi, and utility modules.
+10. `apps/web/src/shared/ui` owns global providers and shadcn/SVG primitives.
+11. `apps/web/src/shared/styles` owns global style entry, theme variables, and font wiring.
 
 ## Skill Routing
 
+- `apps/web/src/domains/**` -> `domain-conventions` (+ `ui-conventions`, `hooks-conventions`, `api-conventions` as needed)
+- `apps/web/src/widgets/**` -> `ui-conventions`
 - `apps/web/src/app/**` -> `app-router-conventions`
-- `apps/web/src/ui/**` -> `ui-conventions`
-- `apps/web/src/api/**` -> `api-conventions`
-- `apps/web/src/hooks/**` -> `hooks-conventions`
-- `apps/web/src/configs/**` -> `configs-conventions`
-- `apps/web/src/lib/**` -> `lib-infrastructure-conventions`
-- `apps/web/src/styles/**` -> `styles-conventions`
+- `apps/web/src/shared/ui/**` -> `ui-conventions`
+- `apps/web/src/shared/config/**` & `packages/config/**` -> `configs-conventions`
+- `apps/web/src/shared/lib/**` -> `lib-infrastructure-conventions`
+- `apps/web/src/shared/styles/**` -> `styles-conventions`
 
 ## Standard Workflow
 
-1. Identify changed layer(s).
-2. Load matching layer skills and apply hard rules.
-3. Keep naming/export patterns consistent with conventions.
+1. Identify affected domain(s) and shared layer(s).
+2. Load matching skills and apply hard rules.
+3. Keep naming and concrete file imports consistent with conventions (no barrel `index.ts`).
 4. Follow `AGENTS.md` Command Restrictions; run permitted tests relevant to the change.
-5. Verify no layer boundary violations are introduced.
+5. Verify unidirectional dependency boundaries (`app` -> `widgets` -> `domains` -> `shared`).
 
 ## Global TypeScript And Lint Rules
 
 1. Use `type` for type definitions; do not introduce `interface`.
 2. If a type is not exported/reused, keep it inline instead of creating a named type alias.
-3. Follow the repository's Biome style. Agent execution permissions come from `AGENTS.md`.
+3. Follow the repository's oxc/vite-plus style. Agent execution permissions come from `AGENTS.md`.
 
 ## Definition Of Done
 
-- Layer boundaries are preserved.
-- Import paths and file layout follow conventions.
-- No direct client-side network requests are introduced.
-- Infra edits outside `apps/web/src/lib/utils` or `apps/web/src/lib/abis` are explicitly justified.
+- Domain colocation and `app -> widgets -> domains -> shared` boundaries are preserved.
+- Import paths point to concrete files with no barrel exports.
+- No direct client-side network requests are introduced in components.
+- Edits to foundational modules under `apps/web/src/shared/lib/{errors,http,runtime,web3}` are explicitly justified.
 
 ## References
 
 - `README.md`
 - `apps/web/src/app/README.md`
-- `apps/web/src/ui/README.md`
-- `apps/web/src/api/README.md`
-- `apps/web/src/hooks/README.md`
-- `apps/web/src/configs/README.md`
-- `apps/web/src/lib/README.md`
-- `apps/web/src/styles/README.md`
+- `apps/web/src/widgets/README.md`
+- `apps/web/src/domains/README.md`
+- `apps/web/src/shared/README.md`
+- `apps/web/src/shared/ui/README.md`
+- `apps/web/src/shared/config/README.md`
+- `apps/web/src/shared/lib/README.md`
+- `apps/web/src/shared/styles/README.md`

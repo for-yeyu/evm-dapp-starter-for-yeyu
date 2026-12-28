@@ -1,97 +1,69 @@
 ---
 name: hooks-conventions
-description: Use when building apps/web/src/hooks hooks, especially apps/web/src/hooks/api React Query wrappers mapped to apps/web/src/api domains, including queryKey design, enabled/refetch behavior, mutation invalidation, cache updates, and hook responsibility boundaries.
+description: Use when building React Query hooks or wagmi/viem web3 hooks inside apps/web/src/domains/<domain>/hooks (or shared hooks under apps/web/src/shared/hooks), including queryKey design, enabled/refetch behavior, mutation invalidation, and hook responsibility boundaries.
 ---
 
 # Hooks Conventions
 
 ## Scope
 
-Applies to `apps/web/src/hooks/**`.
+Applies to `apps/web/src/domains/*/hooks/**` and `apps/web/src/shared/hooks/**`.
 
 ## Structure Rules
 
-1. `apps/web/src/hooks/api` mirrors `apps/web/src/api` domains and subfolders.
-2. Query hooks live in `query/` and use `useQuery` (create this folder only when query hooks exist).
-3. Mutation hooks live in `mutation/` and use `useMutation` (create this folder only when mutation hooks exist).
-4. Hook-level helper types live in named files under `types/` when needed.
-5. Do not create or update `index.ts` barrel exports.
-6. Import hooks from concrete files, not folder paths.
+1. Place domain hooks in `apps/web/src/domains/<domain>/hooks/` using `use-*.ts` kebab-case filenames.
+2. Keep small domains flat inside `hooks/` (for example `use-profile-query.ts`, `use-update-profile.ts`, `use-claim-rewards.ts`). Split into `hooks/query/`, `hooks/mutation/`, or `hooks/web3/` only when a domain grows large enough to benefit.
+3. Place domain-agnostic UI/utility hooks in `apps/web/src/shared/hooks/` only when reused across multiple domains.
+4. Do not create empty hook directories or `index.ts` barrel exports.
+5. Import hooks from concrete files, not folder paths.
 
 ## Hard Boundary Rule
 
-Client components must call APIs through hooks only.
+Client components must access HTTP APIs and chain actions through hooks only.
 
-Not allowed:
+Not allowed in components:
 
-- Direct `fetch`/`ky` usage in client components.
-- Calling route handlers directly from components.
+- Direct `fetch`, `ky`, `apiRequest`, or `httpRequest` calls.
+- Calling Next.js route handlers directly from components.
 
-## Non-API Hooks
+## Web3 Hooks
 
-Other hooks should be grouped by function/business categories under `apps/web/src/hooks`.
-Create hook categories only when real functionality needs them.
-
-### Web3 Hooks
-
-- Put wallet/chain actions and contract reads/writes in focused `apps/web/src/hooks/web3` hooks over wagmi/viem.
-- No `apps/web/src/api` counterpart is required; the mirror rules apply to `apps/web/src/hooks/api` only.
-- Use the installed SDK hooks and shared QueryClient, not an additional query/mutation wrapper.
-- Keep simulation, write, and receipt tracking separate. A hash is not confirmed success.
-- Capture account/chain for each submission; isolate caches and receipt tracking by that scope.
+- Put wallet/chain actions and contract reads/writes in focused domain hooks over wagmi/viem inside `apps/web/src/domains/<domain>/hooks/`.
+- No `api/` counterpart is used for RPC/contract actions; `api/` is strictly for HTTP transport.
+- Use wagmi/viem hooks with the shared `QueryClient`, not redundant custom `useQuery` wrappers around wagmi hooks.
+- Keep simulation, write submission, and receipt tracking separate. A transaction hash is not confirmed success.
+- Capture account and chain at submission time; scope cache invalidation and receipt tracking to that account and chain.
 
 ## Hook Shape Rules
 
-1. Keep each hook focused on one responsibility.
+1. Keep each hook focused on a single responsibility.
 2. Do not return a large bag of unrelated functions and state from one hook.
-3. Split a broad hook into smaller hooks before it becomes a page-level controller.
+3. Split broad hooks before they become page-level controllers.
 4. Return only the state and actions the caller needs.
-5. Use a Zustand store when multiple distant components need shared app state.
-
-## Workflow
-
-For HTTP hooks:
-
-1. Confirm API function exists in `apps/web/src/api/<domain>/query|mutation`.
-2. Create corresponding hook in `apps/web/src/hooks/api/<domain>/query|mutation`.
-3. Use stable `queryKey` design for queries.
-4. Add invalidation/update behavior for mutations.
-5. Update consumers to import from the concrete hook file.
+5. Use a domain Zustand store (`domains/<domain>/store/`) when distant components share client state.
 
 ## React Query Rules
 
-1. Use array query keys.
-2. Start query keys with the domain name.
-3. Add resource/action segments after the domain.
-4. Put params in the final segment as a plain serializable object when params are needed.
-5. Do not include functions, class instances, Dates, or unstable objects in query keys.
-6. Query hooks call exactly one request function from `apps/web/src/api` unless composition is explicitly required.
-7. Use `enabled` for user-triggered or dependency-gated queries.
-8. HTTP mutations invalidate/update affected keys after success; chain writes refresh reads only
-   after a successful receipt, using the submission account/chain.
-9. QueryCache and MutationCache report failures globally. Do not add duplicate error toasts or
-   local catches; follow the local-feedback contract in `apps/web/src/hooks/README.md`.
-
-Examples:
-
-```ts
-queryKey: ['profile', 'detail']
-queryKey: ['profile', 'detail', { account }]
-```
+1. Use array query keys starting with the domain name, followed by resource/action segments, and a plain serializable params object last when needed:
+   ```ts
+   queryKey: ['profile', 'detail']
+   queryKey: ['profile', 'detail', { account, chainId }]
+   ```
+2. Do not include functions, class instances, `Date` objects, or unstable references in query keys.
+3. Query hooks call request functions from the domain's `api/` folder.
+4. Use `enabled` for dependency-gated or wallet-gated queries.
+5. HTTP mutations invalidate or update affected query keys on success; chain writes refresh reads only after a confirmed transaction receipt.
+6. `QueryCache` and `MutationCache` report failures globally to `errorStore`. Do not add duplicate error toasts or local `try`/`catch`; when a form displays inline feedback for a `BaseError`, set `error.handled = true` synchronously in `onError`.
 
 ## Review Checklist
 
-- Hook path mirrors API path.
-- Query and mutation hooks use proper React Query primitives.
-- Query keys are stable, serializable, and domain-first.
-- Mutations update or invalidate the affected cache.
-- No empty `query/` or `mutation/` folders were added.
-- No `index.ts` barrel exports or folder-level hook imports were added.
-- Client code consumes hooks instead of direct request calls.
-- Non-API hooks (if added) are categorized clearly.
-- Hooks expose focused state/actions instead of large unrelated return objects.
+- Hooks live inside the owning domain's `hooks/` directory with concrete `use-*.ts` filenames.
+- Query and mutation hooks wrap concrete functions from the domain's `api/` directory.
+- Query keys are domain-prefixed, stable, and serializable.
+- Mutations and confirmed chain receipts invalidate affected caches accurately.
+- No barrel exports or broad catch-all controller hooks were added.
 
 ## References
 
-- `apps/web/src/hooks/README.md`
-- `apps/web/src/api/README.md`
+- `apps/web/src/domains/README.md`
+- `apps/web/src/shared/lib/README.md`

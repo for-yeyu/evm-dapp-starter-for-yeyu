@@ -8,14 +8,6 @@
   "editor.quickSuggestions": { "strings": true },
   "editor.suggest.snippetsPreventQuickSuggestions": false,
   "explorer.sortOrderLexicographicOptions": "upper",
-  "explorer.fileNesting.enabled": true,
-  "explorer.fileNesting.patterns": {
-    "package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .editorconfig",
-    "vite.config.ts": "postcss.config.mjs, vitest.setup.ts",
-    "tsconfig.json": "next-env.d.ts, tsconfig.tsbuildinfo",
-    ".gitignore": ".gitattributes",
-    ".env": ".env.*"
-  },
   "js/ts.preferences.quoteStyle": "single",
 
   // Extensions settings

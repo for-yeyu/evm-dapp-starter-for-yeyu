@@ -1,81 +1,60 @@
 ---
 name: lib-infrastructure-conventions
-description: Use when modifying apps/web/src/lib infrastructure modules, request/error/runtime wiring, utility helpers, shared errors, response serialization, transport error behavior, or ABI assets.
+description: Use when modifying apps/web/src/shared/lib infrastructure modules, HTTP/error/runtime/wagmi wiring, utility helpers, response serialization, or shared ABI assets.
 ---
 
 # Lib Infrastructure Conventions
 
 ## Scope
 
-Applies to `apps/web/src/lib/**`.
+Applies to `apps/web/src/shared/lib/**`.
 
 ## Key Directories
 
-- `abis/`: contract ABI assets.
-- `common/errors`: error model and typed errors.
-- `common/web3`: wagmi config and EVM store.
-- `http`: `apiRequest/httpRequest`, `withResponse`, React Query client.
-- `runtime`: store/listener initialization.
-- `utils`: pure utility helpers.
+- `abis/`: cross-domain contract ABI assets (domain-specific ABIs belong in `src/domains/<domain>/abis/`).
+- `errors/`: `BaseError` hierarchy, `errorStore`, HTTP request errors, and EVM errors.
+- `http/`: `apiRequest` / `httpRequest` (`ky.ts`), `withResponse` (`next.ts`), and shared `queryClient` (`react-query.ts`).
+- `runtime/`: browser error listener initialization (`init-error-store.ts`).
+- `utils/`: pure utility helpers (`formatter/*`) and `cn.ts`.
+- `web3/`: shared `wagmiConfig` and `convertMaybeEvmError` (`wagmi.ts`).
 
 ## Hard Modification Policy
 
-By default, only `apps/web/src/lib/utils/**` and `apps/web/src/lib/abis/**` should be modified.
+By default, feature work should only add shared helpers under `apps/web/src/shared/lib/utils/**` or shared ABIs under `apps/web/src/shared/lib/abis/**` (prefer domain-local `utils/` and `abis/` first when used by a single domain).
 
-Do not modify `apps/web/src/lib/utils/shadcn/**`; treat it as shadcn support code.
+Do not modify `apps/web/src/shared/lib/utils/cn.ts`; treat it as shadcn support code.
 
-For `apps/web/src/lib/common/**`, `apps/web/src/lib/http/**`, and `apps/web/src/lib/runtime/**`:
+For `errors/**`, `http/**`, `runtime/**`, and `web3/**`:
 
 - Treat as foundational infrastructure.
-- Change only for explicit new cross-layer business requirements.
-- Keep edits minimal and validate broad impact.
+- Change only for explicit cross-domain requirements.
+- Never import from `apps/web/src/domains/**`.
 
 ## Usage Rules
 
-1. HTTP API transport uses `@/lib/http/ky`; chain RPC and signing use wagmi/viem, not ky.
-2. Next route handlers should use `withResponse` from `@/lib/http/next`.
-3. Shared errors should prefer `BaseError` hierarchy.
-4. Runtime initialization should go through `runtime/*` initializers.
-5. App stores should use Zustand rather than React Context.
-6. Do not add `index.ts` barrel exports; import utilities from concrete files when the utility file is not an existing implementation entry.
+1. HTTP API transport uses `@/shared/lib/http/ky`; chain RPC and signing use wagmi/viem, not ky.
+2. Next.js route handlers under `src/app/api/**` use `withResponse` from `@/shared/lib/http/next`.
+3. Shared errors extend `BaseError` from `@/shared/lib/errors/base`.
+4. Stores use Zustand (`zustand/vanilla` or `zustand`) rather than React Context.
+5. Import from concrete files; do not add `index.ts` barrel exports.
 
 ## Error Behavior
 
-1. Feature code should not add local `try`/`catch` blocks.
-2. Do not hide failures with alternate success values.
-3. Expected business failures should use the `BaseError` hierarchy.
-4. Route handlers should let `withResponse` serialize thrown errors.
-5. Request functions should let `apiRequest` and `httpRequest` map transport errors.
-6. UI should display hook errors explicitly when the view needs user-facing feedback.
-7. `BaseError.data` and `cause` are internal diagnostics. Set `publicData` explicitly for client-safe
-   response details; set `needFix: false` only for client-safe error names and messages.
-8. `withResponse` redacts all internal/unexpected failures as `InternalServerError` and logs the
-   original thrown value on the server.
-9. Retain the public `httpRequest` template capability with its symbol-level `@public` tag and
-   rule-specific React Doctor directive, not dummy consumers or file-wide unused-export exclusions.
-10. Both QueryCache and MutationCache bridge failures to `errorStore`. Do not replace this with
-    unhandled-rejection listeners or duplicate hook-level toasts; see `apps/web/src/hooks/README.md`.
-
-Add a shared error class only when multiple call sites need the same semantics or when transport/response handling depends on its fields.
-
-## Workflow
-
-1. If change is utility-like, prefer `utils/`.
-2. If change is ABI-like, use `abis/`.
-3. If infra core must change, document reason and verify behavior across API/hooks/ui.
-4. Add or update tests for non-trivial utility logic.
+1. Feature code must not add local `try`/`catch` blocks or hide failures with fallback success values.
+2. Expected business failures use the `BaseError` hierarchy (`needFix: false` only for client-safe names/messages, `publicData` for client-safe details).
+3. `withResponse` redacts unexpected or `needFix: true` failures as `InternalServerError` (HTTP 500) and logs diagnostics server-side.
+4. Retain `httpRequest` with its `@public` JSDoc tag and rule-specific React Doctor directive in `ky.ts`.
+5. Both `QueryCache` and `MutationCache` forward failures to `errorStore`. Do not add duplicate hook-level toasts.
 
 ## Review Checklist
 
-- Edit location respects modification policy.
-- `apps/web/src/lib/utils/shadcn/**` is unchanged.
-- Transport/error/response wiring stays consistent.
-- Infra-core changes (if any) are justified and scoped.
-- Errors are not swallowed or converted into successful data.
-- Utility changes include tests when regression risk exists.
-- No utility barrel exports were added.
+- `apps/web/src/shared/lib/**` contains zero imports from `apps/web/src/domains/**`.
+- `apps/web/src/shared/lib/utils/cn.ts` is unchanged.
+- Transport, error, and response contracts remain intact.
+- Non-trivial logic changes include colocated tests in nested `test/` directories.
+- No barrel exports were added.
 
 ## References
 
-- `apps/web/src/lib/README.md`
-- `apps/web/src/api/README.md`
+- `apps/web/src/shared/lib/README.md`
+- `apps/web/src/domains/README.md`

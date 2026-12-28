@@ -28,15 +28,17 @@ documented commands. Skills must defer to this section rather than prescribe res
 
 ## Project Boundaries
 
-- Organize `apps/web/src` into three top-level directories: `src/app`, `src/domains`, and `src/shared`.
-- Keep `src/app` thin and route-focused; delegate page UI to `src/domains/<domain>/components/<domain>-page.tsx`.
+- Organize `apps/web/src` into four top-level directories: `src/app`, `src/widgets`, `src/domains`, and `src/shared`.
+- Keep `src/app` thin and route-focused; delegate page UI to `src/domains/<domain>/components/<domain>-page.tsx` and cross-domain layout blocks (Header, Sidebar, Footer) to `src/widgets/<widget>/<widget>.tsx`.
 - Colocate each business domain's `components/`, `hooks/`, `api/`, `store/`, `types/`, `abis/`, and `utils/` inside `src/domains/<domain>/` (create only the directories that have real files).
 - Client components must call HTTP APIs through hooks in `src/domains/<domain>/hooks/`, which call request functions in `src/domains/<domain>/api/`.
 - API request functions use `apiRequest` for `/api/**` endpoints and `httpRequest` for external endpoints from `@/shared/lib/http/ky`.
 - Chain RPC and wallet actions use focused hooks in `src/domains/<domain>/hooks/` over wagmi/viem, not ky or `api/`.
 - RainbowKit presentation hooks may be consumed by wallet UI. Keep signing and chain actions in web3 hooks.
 - Put cross-domain infrastructure and reusable primitives in `src/shared/{ui,config,lib,styles}`.
-- Keep dependencies unidirectional (`src/app` -> `src/domains` -> `src/shared`); lower-level `src/shared/{config,lib,styles}` and `src/shared/ui/shadcn` must never import from `src/domains`.
+- Keep dependencies unidirectional (`src/app` -> `src/widgets` -> `src/domains` -> `src/shared`); lower-level `src/shared/{config,lib,styles}` and `src/shared/ui/shadcn` must never import from `src/domains` or `src/widgets`.
+- Read `process.env` only in `packages/config/src/env.ts`; all applications and modules must import typed configuration (`@/shared/config/*` in `apps/web`, `@/config/app.ts` or `src/config/app.ts` in `apps/api`) rather than accessing `process.env` directly.
+- Load `.env*` files from the repository root via `dotenvx`; do not create workspace-level `.env*` files or symlinks under `apps/*`.
 - Route handlers under `src/app/api/**` use `withResponse` from `@/shared/lib/http/next`.
 - Import from concrete files. Do not add barrel exports.
 

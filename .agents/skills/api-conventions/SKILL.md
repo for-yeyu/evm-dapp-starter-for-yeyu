@@ -1,71 +1,71 @@
 ---
 name: api-conventions
-description: Use when creating or updating apps/web/src/api request functions, contracts, direct module imports, query/mutation separation, and HTTP transport choices.
+description: Use when creating or updating HTTP request functions and contracts under apps/web/src/domains/<domain>/api, choosing between apiRequest and httpRequest, and maintaining client transport boundaries.
 ---
 
 # API Conventions
 
 ## Scope
 
-Applies to HTTP requests in `apps/web/src/api/**`. Chain RPC, signing, and transaction receipt tracking use
-focused `apps/web/src/hooks/web3` hooks over wagmi/viem. Do not force these
-operations through ky or create HTTP API modules solely to wrap wagmi hooks.
+Applies to HTTP request functions under `apps/web/src/domains/<domain>/api/**`.
+Chain RPC, signing, and transaction receipt tracking use focused wagmi/viem hooks in `apps/web/src/domains/<domain>/hooks/` — never route them through ky or `api/`.
 
-## Domain Structure
+## Domain API Structure
 
-Each domain follows:
+Inside a domain that makes HTTP requests:
 
 ```text
-apps/web/src/api/<domain>/
-  types/
-  query/      # optional
-  mutation/   # optional
+apps/web/src/domains/<domain>/
+  api/
+    get-profile.ts
+    update-profile.ts
+    test/
+      get-profile.test.ts
+      update-profile.test.ts
+  types/              # shared request/response contracts when reused across files
 ```
 
 Rules:
 
-1. `types/` is required, with named files such as `get-profile-result.ts`.
-2. Create `query/` only when read/fetch functions exist.
-3. Create `mutation/` only when write/side-effect functions exist.
-4. Do not create empty folders just to satisfy a template.
-5. Do not create or update `index.ts` barrel exports.
-6. Import API functions and contracts from concrete files, not folder paths.
+1. Create `api/` only when a domain actually performs HTTP requests.
+2. Keep files flat in `api/` for small domains; optionally group into `api/query/` and `api/mutation/` when a domain has many endpoints.
+3. Put shared request/response types in named files under `domains/<domain>/types/` (keep single-file local types inline or exported from the request file when appropriate).
+4. Do not create empty folders or `index.ts` barrel exports.
+5. Import request functions and contracts from concrete files.
 
 ## Hard Request Rules
 
-All HTTP request functions must use wrapped ky helpers from `@/lib/http/ky`:
+All HTTP request functions must use wrapped ky helpers from `@/shared/lib/http/ky`:
 
-1. Use `apiRequest` for endpoints under `api/**`.
-2. Use `httpRequest` for non-`api/**` endpoints.
-3. Do not use direct `fetch`, raw `ky`, or ad-hoc transport logic.
+1. Use `apiRequest` for `/api/**` endpoints.
+2. Use `httpRequest` for external non-`/api/**` endpoints.
+3. Do not use direct `fetch`, raw `ky`, or ad-hoc transport wrappers.
+4. Do not add local `try`/`catch` error masking; let `apiRequest` and `httpRequest` map transport errors to `TimeoutError`, `HttpRequestError`, and `ApiRequestError`.
 
 ## Client Boundary Rule
 
-Client components must not call API endpoints directly.
+Client components must not call `api/` functions directly.
 
-Required chain:
+Required chain within a domain:
 
-`Client Component -> apps/web/src/hooks -> apps/web/src/api -> apiRequest/httpRequest`
+`domains/<domain>/components/* -> domains/<domain>/hooks/* -> domains/<domain>/api/* -> apiRequest/httpRequest`
 
 ## Workflow
 
-1. Add function under `query/` or `mutation/` by behavior.
-2. Add/update shared contracts under named files in `types/`.
-3. Update consumers to import from the concrete function/type file.
-4. Ensure transport helper choice is correct (`apiRequest` vs `httpRequest`).
-5. If the target is a new local Next route handler, apply `app-router-conventions` too.
+1. Add the typed request function in `apps/web/src/domains/<domain>/api/<action>.ts`.
+2. Add or update shared contracts in `apps/web/src/domains/<domain>/types/` if reused across modules.
+3. Add Vitest unit tests in `apps/web/src/domains/<domain>/api/test/<action>.test.ts` mocking `@/shared/lib/http/ky`.
+4. Wrap the request function with a React Query hook in `apps/web/src/domains/<domain>/hooks/`.
 
 ## Review Checklist
 
-- Function is in correct `query` or `mutation` folder.
-- Shared contracts exist in named files under `types`.
-- No empty `query/` or `mutation/` folders were added.
-- No `index.ts` barrel exports or folder-level API imports were added.
-- `apiRequest` is used for Next route handlers; `httpRequest` for others.
-- No direct client-side API requests are introduced.
+- Request function lives inside the owning domain's `api/` folder.
+- `apiRequest` is used for `/api/**` paths; `httpRequest` is used for external origins.
+- No direct `fetch` or raw `ky` usage was introduced.
+- No `index.ts` barrel exports or empty folders were added.
+- Components consume the request function exclusively through domain hooks.
 
 ## References
 
-- `apps/web/src/api/README.md`
-- `apps/web/src/hooks/README.md`
-- `apps/web/src/lib/README.md`
+- `apps/web/src/domains/README.md`
+- `apps/web/src/shared/lib/README.md`

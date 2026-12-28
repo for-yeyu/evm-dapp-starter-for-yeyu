@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import '@/styles/index.css'
-import { appConfig } from '@/configs/app'
-import { fontsClassName } from '@/styles/fonts'
-import { Header } from '@/ui/app/layout/header'
-import { Providers } from '@/ui/components/providers'
+import '@/shared/styles/index.css'
+import { appConfig } from '@/shared/config/app'
+import { fontsClassName } from '@/shared/styles/fonts'
+import { Providers } from '@/shared/ui/providers/providers'
+import { Header } from '@/widgets/header/header'
 
 export const metadata: Metadata = {
   title: appConfig.appName,

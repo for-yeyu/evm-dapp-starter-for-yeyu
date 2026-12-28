@@ -26,7 +26,24 @@ export default defineConfig({
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
       'vite-plus/vitest-matcher-types': 'error',
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'process',
+          property: 'env',
+          message:
+            'Read process.env only in packages/config/src/env.ts and import typed config modules instead.',
+        },
+      ],
     },
+    overrides: [
+      {
+        files: ['packages/config/src/env.ts', '**/vitest.setup.ts'],
+        rules: {
+          'no-restricted-properties': 'off',
+        },
+      },
+    ],
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     options: { typeAware: true, typeCheck: true },
   },
@@ -40,17 +57,18 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       include: [
-        'apps/web/src/api/**/*.ts',
-        'apps/web/src/configs/**/*.ts',
-        'apps/web/src/lib/**/*.ts',
+        'apps/web/src/domains/**/api/**/*.ts',
+        'apps/web/src/domains/**/store/**/*.ts',
+        'apps/web/src/domains/**/utils/**/*.ts',
+        'apps/web/src/shared/config/**/*.ts',
+        'apps/web/src/shared/lib/**/*.ts',
         'apps/web/src/app/api/**/*.ts',
-        'apps/web/src/server/**/*.ts',
       ],
       exclude: [
         'apps/web/src/**/test/**',
         'apps/web/src/**/types/**',
         'apps/web/src/**/*.d.ts',
-        'apps/web/src/lib/utils/shadcn/**',
+        'apps/web/src/shared/lib/utils/cn.ts',
       ],
     },
   },

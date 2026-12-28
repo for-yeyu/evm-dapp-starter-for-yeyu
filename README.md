@@ -51,13 +51,14 @@ server. Both deployments can use environment variables supplied by the platform.
 
 ## Web architecture
 
-`apps/web/src` uses a domain-colocated structure with three top-level directories: `app`, `domains`, and `shared`.
+`apps/web/src` uses a domain-colocated structure with four top-level directories: `app`, `widgets`, `domains`, and `shared`.
 
 | Area                                                       | Responsibility                                                                         |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [App Router](apps/web/src/app/README.md)                   | Thin URL mapping, metadata, root layout and error boundaries                           |
+| [Widgets](apps/web/src/widgets/README.md)                  | Cross-domain layout blocks (such as Header, Sidebar and Footer)                        |
 | [Domains](apps/web/src/domains/README.md)                  | Self-contained business domains colocating components, hooks, HTTP requests and stores |
-| [Shared UI](apps/web/src/shared/ui/README.md)              | Global providers, application header, modals and shadcn primitives                     |
+| [Shared UI](apps/web/src/shared/ui/README.md)              | Global providers and shadcn primitives                                                 |
 | [Shared Config](apps/web/src/shared/config/README.md)      | App identity, environment and supported EVM chains                                     |
 | [Shared Infrastructure](apps/web/src/shared/lib/README.md) | HTTP clients, wagmi config, global error handling and utilities                        |
 | [Shared Styles](apps/web/src/shared/styles/README.md)      | Global CSS, theme variables and fonts                                                  |

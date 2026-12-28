@@ -24,6 +24,7 @@ pnpm-debug.log*
 
 # local
 *.local
+.env.keys
 
 # misc
 .DS_Store

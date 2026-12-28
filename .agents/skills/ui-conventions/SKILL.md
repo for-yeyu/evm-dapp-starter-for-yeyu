@@ -1,23 +1,23 @@
 ---
 name: ui-conventions
-description: Use when implementing or refactoring apps/web/src/ui page modules, shared components, providers, shadcn wrappers, SVG components, route UI mapped from apps/web/src/app, component composition, props boundaries, or page splitting.
+description: Use when implementing or refactoring UI components in apps/web/src/domains/*/components, apps/web/src/widgets, or apps/web/src/shared/ui, including page composition, layout widgets, providers, SVGs, shadcn primitives, and props boundaries.
 ---
 
 # UI Conventions
 
 ## Scope
 
-Applies to `apps/web/src/ui/**`.
+Applies to `apps/web/src/domains/*/components/**`, `apps/web/src/widgets/**`, and `apps/web/src/shared/ui/**`.
 
 ## Structure Rules
 
-1. `apps/web/src/ui/app` mirrors `apps/web/src/app` route structure.
-2. Page implementation entry file is `index.tsx` in each route folder.
-3. Internal child files use lowercase kebab-case (for example `profile-details.tsx`).
-4. Shared route layout components live in `apps/web/src/ui/app/layout`.
-5. Route-group-local layout components may live in route-local `layout/` folders.
-6. Do not create `index.ts` barrel exports for UI modules.
-7. Do not put the full page implementation in one `index.tsx`; use it as a composition entry and split meaningful sections into route-local child components.
+1. Domain page entry components live at `apps/web/src/domains/<domain>/components/<domain>-page.tsx` (for example `home-page.tsx`).
+2. Split meaningful page sections, stateful blocks, or repeated UI patterns into focused kebab-case child files in the same domain `components/` folder (for example `swap-form.tsx`, `token-selector.tsx`).
+3. Do not put an entire complex page implementation in one `<domain>-page.tsx` file; keep it as a composition entry.
+4. Cross-domain layout and composite blocks (`Header`, `Sidebar`, `Footer`) live in `apps/web/src/widgets/<widget>/<widget>.tsx` (with optional kebab-case child pieces beside them).
+5. Global providers live in `apps/web/src/shared/ui/providers/`.
+6. Domain modals stay inside `apps/web/src/domains/<domain>/components/`; cross-domain SVG components live in `apps/web/src/shared/ui/svgs/` when needed.
+7. Do not create `index.ts` or `index.tsx` barrel exports; always use concrete kebab-case filenames.
 
 ## Component Authoring Rules
 
@@ -29,33 +29,32 @@ export const Loader: FC<ComponentProps<'div'>> = () => {}
 
 Hard constraints:
 
-- Except `apps/web/src/ui/svgs/**`, components should not consume `props`/`className` by default.
-- For non-`svgs` components, keep empty parameter signatures unless explicitly required.
-- Do not pass props through multiple layers when they are not needed by intermediate components.
-- Prefer focused child components, colocated hooks, or a Zustand store over broad prop drilling.
-- Treat `apps/web/src/ui/shadcn/**` as generated/vendor-like primitives; do not modify files in this directory.
-- Do not modify `apps/web/src/lib/utils/shadcn/**`; it supports shadcn primitives.
-- Follow `project-workflow-conventions` for local props types and `className` extraction thresholds.
+- Except `apps/web/src/shared/ui/svgs/**` and reusable layout/avatar primitives that require external positioning, domain components should not consume `props`/`className` by default.
+- Keep empty parameter signatures unless props carry necessary data or behavior.
+- Do not pass props through multiple layers when intermediate components do not need them.
+- Prefer focused child components, colocated domain hooks, or a domain Zustand store over broad prop drilling.
+- Treat `apps/web/src/shared/ui/shadcn/**` as generated primitives; do not manually modify files in this directory.
+- Do not modify `apps/web/src/shared/lib/utils/cn.ts`; it supports shadcn primitives.
+- Follow `project-workflow-conventions` for inline local props types and `className` extraction thresholds.
 
 ## Workflow
 
-1. Implement real pages under `apps/web/src/ui/app/<route>/index.tsx`.
-2. Keep mapping with `apps/web/src/app/<route>/page.tsx`.
-3. Split page sections into kebab-case route-local files when the page has multiple sections, stateful blocks, or repeated UI patterns.
-4. Put shared/global pieces under `components/providers` or `components/shared`.
-5. Place modal-specific code under `components/modal`.
+1. Implement domain pages under `apps/web/src/domains/<domain>/components/<domain>-page.tsx`.
+2. Wire route entries in `apps/web/src/app/<route>/page.tsx`.
+3. Split page sections into kebab-case files inside `apps/web/src/domains/<domain>/components/`.
+4. Place cross-domain layout blocks under `apps/web/src/widgets/<widget>/` and pure UI primitives under `apps/web/src/shared/ui/`.
 
 ## Review Checklist
 
-- Route UI entry files use `index.tsx`.
-- Route UI `index.tsx` stays a composition entry instead of containing the whole page.
-- Internal file names follow kebab-case.
-- Non-`svgs` components avoid `props`/`className` by default.
+- Component filenames use concrete kebab-case names (no barrel `index.ts`).
+- `<domain>-page.tsx` acts as a clean composition entry rather than a monolith.
+- Cross-domain layout blocks live in `src/widgets` rather than `src/shared/ui`.
+- Local props types remain inline unless shared/exported.
 - Props are passed only where they carry necessary data or behavior.
-- `apps/web/src/ui/shadcn/**` and `apps/web/src/lib/utils/shadcn/**` files are not modified.
-- No UI barrel exports were added.
+- `apps/web/src/shared/ui/shadcn/**` and `apps/web/src/shared/lib/utils/cn.ts` are not manually modified.
 
 ## References
 
-- `apps/web/src/ui/README.md`
-- `apps/web/src/app/README.md`
+- `apps/web/src/widgets/README.md`
+- `apps/web/src/domains/README.md`
+- `apps/web/src/shared/ui/README.md`

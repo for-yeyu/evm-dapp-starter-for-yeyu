@@ -1,6 +1,6 @@
 ---
 name: feature-chain-conventions
-description: Use when implementing, planning, or reviewing feature work that spans apps/web/src/app, apps/web/src/domains, apps/web/src/shared, or apps/api; use to decide which domain modules, shared layers, and convention skills apply.
+description: Use when implementing, planning, or reviewing feature work that spans apps/web/src/app, apps/web/src/widgets, apps/web/src/domains, apps/web/src/shared, or apps/api; use to decide which domain modules, shared layers, and convention skills apply.
 ---
 
 # Feature Chain Conventions
@@ -41,8 +41,9 @@ apps/web/src/app/<route>/page.tsx
 ## Area Responsibilities
 
 - `apps/web/src/app/**`: thin route entries and Next.js framework files.
+- `apps/web/src/widgets/<widget>/**`: cross-domain layout and composite UI blocks (Header, Sidebar, Footer).
 - `apps/web/src/domains/<domain>/**`: self-contained business domain (`components/`, `hooks/`, `api/`, `store/`, `types/`, `abis/`, `utils/`).
-- `apps/web/src/shared/ui/**`: global providers, application shell header, shared modals, SVGs, and shadcn primitives.
+- `apps/web/src/shared/ui/**`: global providers, SVGs, and shadcn primitives.
 - `apps/web/src/shared/config/**`: validated public runtime config entry points.
 - `apps/web/src/shared/lib/**`: foundational HTTP, error, runtime, wagmi, and utility code.
 - `apps/web/src/shared/styles/**`: global style entry, theme CSS, and font setup.

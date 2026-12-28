@@ -48,10 +48,9 @@ export const Header = ({ title }: { title: string }) => {
 
 1. Do not pass unnecessary props through components.
 2. Avoid prop drilling; prefer focused composition, smaller child components, colocated hooks, or a store.
-3. Do not put an entire page implementation in one route `index.tsx`.
-4. Split meaningful page sections into small kebab-case child files.
-5. Do not write hooks that return large bags of unrelated functions and state.
-6. Split broad hooks into smaller hooks by responsibility.
+3. Do not put an entire page implementation in one `<domain>-page.tsx` file; keep it as a composition entry and split meaningful sections into small kebab-case child files inside `src/domains/<domain>/components/`.
+4. Do not write hooks that return large bags of unrelated functions and state.
+5. Split broad hooks into smaller hooks by responsibility.
 
 ## Store Policy
 

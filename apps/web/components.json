@@ -5,18 +5,18 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/styles/shadcn.css",
+    "css": "src/shared/styles/shadcn.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/ui/shadcn",
-    "utils": "@/lib/utils/shadcn",
-    "ui": "@/ui/shadcn",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
+    "components": "@/shared/ui/shadcn",
+    "utils": "@/shared/lib/utils/cn",
+    "ui": "@/shared/ui/shadcn",
+    "lib": "@/shared/lib",
+    "hooks": "@/shared/hooks"
   },
   "registries": {}
 }
