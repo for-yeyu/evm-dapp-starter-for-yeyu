@@ -81,6 +81,9 @@ server. Both deployments can use environment variables supplied by the platform.
 Vite Plus for formatting, linting, type checks and Vitest. [Lefthook](lefthook.yml)
 runs both applications' type checks and the [staged file checks](vite.config.ts)
 before a commit. [Commitlint](commitlint.config.cjs) checks the commit message.
+GitHub Actions runs [CI](.github/workflows/ci.yml) (production build, formatting,
+linting, type checks, [Knip](knip.json) and unit tests) alongside
+[React Doctor](.github/workflows/react-doctor.yml) on pull requests and `main`.
 
 Vitest runs in Node. Tests live in a `test/` directory beside the source module and
 use the source filename with a `.test.ts` suffix. For example,
