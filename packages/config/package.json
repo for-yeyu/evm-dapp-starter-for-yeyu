@@ -7,6 +7,17 @@
     "./web/server": "./src/web/server.ts",
     "./api/server": "./src/api/server.ts"
   },
+  "scripts": {
+    "typecheck": "vp check --no-fmt --no-lint",
+    "lint": "vp lint",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "test": "vp test run",
+    "test:watch": "vp test watch",
+    "test:coverage": "vp test run --coverage"
+  },
   "dependencies": {
     "zod": "^4.6.7"
   }

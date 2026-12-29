@@ -20,7 +20,7 @@ types. Server entry points own the Zod schemas.
 
 | Process                                                      | Source                                                                          | Local override                                                        |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Development (`dev`, `web:dev`, `api:dev`)                    | Root [scripts](../../package.json) inject root `.env.development` via `dotenvx` | Root `.env.development.local`                                         |
+| Development & tests (`dev`, `test*`, `*:dev`, `*:test`)      | Root [scripts](../../package.json) inject root `.env.development` via `dotenvx` | Root `.env.development.local`                                         |
 | Local build & start (`build`, `start`, `*:build`, `*:start`) | Root [scripts](../../package.json) inject root `.env.production` via `dotenvx`  | Root `.env.production.local` or variables set in the shell / platform |
 
 Existing shell and platform environment variables always take highest precedence over

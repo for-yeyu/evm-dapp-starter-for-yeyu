@@ -14,8 +14,7 @@ from the same workspace package.
 
 ## Local development
 
-Use Node.js 24 and pnpm 12.31.0. The [root manifest](package.json) sets a minimum Node.js
-version of 22.22.1. The [Web workspace](apps/web/package.json) selects Node.js 24.x.
+Use Node.js 24 (`>=24.11.0`) and pnpm 12.31.0, declared in the [root manifest](package.json).
 
 Run these commands from the repository root.
 

@@ -1,29 +1,6 @@
 import { defineConfig } from 'vite-plus'
 
 export default defineConfig({
-  lint: {
-    ignorePatterns: ['**/coverage/**'],
-    rules: {
-      'no-restricted-properties': [
-        'error',
-        {
-          object: 'process',
-          property: 'env',
-          message:
-            'Read process.env only in packages/config/src/env.ts and import typed config modules instead.',
-        },
-      ],
-    },
-    overrides: [
-      {
-        files: ['vitest.setup.ts'],
-        rules: {
-          'no-restricted-properties': 'off',
-        },
-      },
-    ],
-    options: { typeAware: true, typeCheck: true },
-  },
   test: {
     globals: true,
     include: ['src/**/test/**/*.test.ts'],

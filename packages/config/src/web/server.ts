@@ -12,7 +12,7 @@ const optionalUrlSchema = z
   .optional()
 
 const webEnvSchema = z.object({
-  NEXT_PUBLIC_ENVIRONMENT: z.enum(environmentValues),
+  NEXT_PUBLIC_ENVIRONMENT: z.string().trim().pipe(z.enum(environmentValues)),
   NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID: z
     .string()
     .trim()

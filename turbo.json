@@ -60,14 +60,40 @@
     },
     "test": {
       "dependsOn": ["^test"],
+      "env": [
+        "NEXT_PUBLIC_ENVIRONMENT",
+        "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "API_PORT",
+        "API_SERVICE_NAME",
+        "API_CORS_ORIGINS"
+      ],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["coverage/**"]
     },
     "test:watch": {
+      "passThroughEnv": [
+        "NEXT_PUBLIC_ENVIRONMENT",
+        "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "API_PORT",
+        "API_SERVICE_NAME",
+        "API_CORS_ORIGINS"
+      ],
       "cache": false,
       "persistent": true
     },
     "test:coverage": {
       "dependsOn": ["^test:coverage"],
+      "env": [
+        "NEXT_PUBLIC_ENVIRONMENT",
+        "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "API_PORT",
+        "API_SERVICE_NAME",
+        "API_CORS_ORIGINS"
+      ],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["coverage/**"]
     },
     "doctor": {

@@ -7,14 +7,6 @@ export default {
         files: ['package.json'],
         rules: ['deslop/unused-dependency'],
       },
-      {
-        files: ['components/modules/diff/**'],
-        rules: ['react-doctor/no-array-index-as-key', 'react-doctor/no-render-in-render'],
-      },
-      {
-        files: ['components/search/HighlightedSnippet.tsx'],
-        rules: ['react/no-danger'],
-      },
     ],
   },
 }

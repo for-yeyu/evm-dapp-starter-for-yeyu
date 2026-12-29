@@ -14,10 +14,16 @@ const corsOriginsSchema = z
   })
   .pipe(z.union([z.literal('*'), z.array(z.url()).min(1)]))
 
+const optionalServiceNameSchema = z
+  .string()
+  .trim()
+  .transform((value) => (value === '' ? undefined : value))
+  .optional()
+
 const apiEnvSchema = z.object({
-  NEXT_PUBLIC_ENVIRONMENT: z.enum(environmentValues),
+  NEXT_PUBLIC_ENVIRONMENT: z.string().trim().pipe(z.enum(environmentValues)),
   API_PORT: z.coerce.number().int().min(1).max(65535),
-  API_SERVICE_NAME: z.string().trim().min(1).optional(),
+  API_SERVICE_NAME: optionalServiceNameSchema,
   API_CORS_ORIGINS: corsOriginsSchema,
 })
 

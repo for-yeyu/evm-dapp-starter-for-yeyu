@@ -13,7 +13,7 @@
     "check": "vp check",
     "check:fix": "vp check --fix",
     "test": "vp test run",
-    "test:watch": "vp test",
+    "test:watch": "vp test watch",
     "test:coverage": "vp test run --coverage",
     "doctor": "vp dlx react-doctor@latest"
   },
@@ -50,12 +50,5 @@
     "@types/react-dom": "^19.3.0",
     "tw-animate-css": "^1.5.0",
     "typescript": "^7.1.2"
-  },
-  "devEngines": {
-    "runtime": {
-      "name": "node",
-      "version": "24.x",
-      "onFail": "download"
-    }
   }
 }

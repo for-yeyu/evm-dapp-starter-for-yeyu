@@ -9,17 +9,19 @@
     "format": "turbo run format",
     "format:check": "turbo run format:check",
     "check": "turbo run check",
-    "test": "turbo run test",
+    "test": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run test",
+    "test:watch": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run test:watch",
+    "test:coverage": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run test:coverage",
     "web:dev": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run dev --filter=web",
     "web:build": "dotenvx run -f .env.production.local -f .env.production --ignore=MISSING_ENV_FILE -- turbo run build --filter=web",
     "web:start": "dotenvx run -f .env.production.local -f .env.production --ignore=MISSING_ENV_FILE -- turbo run start --filter=web",
     "api:dev": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run dev --filter=api",
     "api:start": "dotenvx run -f .env.production.local -f .env.production --ignore=MISSING_ENV_FILE -- turbo run start --filter=api",
-    "api:test": "turbo run test --filter=api",
-    "web:test": "turbo run test --filter=web",
+    "api:test": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run test --filter=api",
+    "config:test": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run test --filter=config",
+    "web:test": "dotenvx run -f .env.development.local -f .env.development --ignore=MISSING_ENV_FILE -- turbo run test --filter=web",
     "prepare": "lefthook install",
     "commit": "czg",
-    "qwer": "czg",
     "knip": "knip"
   },
   "devDependencies": {
@@ -38,8 +40,15 @@
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "catalog:"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.x",
+      "onFail": "download"
+    }
+  },
   "engines": {
-    "node": ">=22.22.1",
+    "node": ">=24.11.0",
     "pnpm": ">=12"
   },
   "packageManager": "pnpm@12.31.0"

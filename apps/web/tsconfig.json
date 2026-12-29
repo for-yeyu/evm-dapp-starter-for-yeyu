@@ -21,17 +21,15 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "es2020",
+    "target": "es2022",
     "types": ["vite-plus/test/globals"]
   },
-  "exclude": ["node_modules", "refer", "rerfer"],
+  "exclude": ["node_modules"],
   "include": [
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".storybook/*.ts",
-    ".storybook/*.tsx",
     ".next/dev/types/**/*.ts"
   ]
 }

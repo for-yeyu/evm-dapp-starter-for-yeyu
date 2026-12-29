@@ -20,7 +20,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-*storybook.log
 
 # local
 *.local
@@ -30,11 +29,6 @@ pnpm-debug.log*
 .DS_Store
 .vercel
 .wrangler
-
-# * backup
-/backup
-
-refer
 
 # pnpm
 .pnpm
