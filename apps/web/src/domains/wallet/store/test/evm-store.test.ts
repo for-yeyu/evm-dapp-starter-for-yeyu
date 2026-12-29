@@ -23,8 +23,8 @@ describe('evmStore', () => {
   })
 
   it('keeps supported chain ids and falls back for unknown ids', () => {
-    evmStore.getState().setChainId(ChainId.ArbitrumSepolia)
-    expect(evmStore.getState().chainId).toBe(ChainId.ArbitrumSepolia)
+    evmStore.getState().setChainId(ChainId.Sepolia)
+    expect(evmStore.getState().chainId).toBe(ChainId.Sepolia)
 
     evmStore.getState().setChainId(999999)
     expect(evmStore.getState().chainId).toBe(chainConfig.supportedChainIds[0])
@@ -34,11 +34,11 @@ describe('evmStore', () => {
     const account = '0x0000000000000000000000000000000000000001' as const
 
     evmStore.getState().setConnectionResult({
-      chainId: ChainId.ArbitrumSepolia,
+      chainId: ChainId.Mainnet,
       address: account,
     } as never)
 
-    expect(evmStore.getState().connectorChainId).toBe(ChainId.ArbitrumSepolia)
+    expect(evmStore.getState().connectorChainId).toBe(ChainId.Mainnet)
     expect(evmStore.getState().connectorAccount).toBe(account)
   })
 

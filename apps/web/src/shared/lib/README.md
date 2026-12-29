@@ -1,52 +1,40 @@
-# Shared infrastructure
+# Shared Infrastructure (`apps/web/src/shared/lib`)
 
-The Web application shares one React Query client, a wagmi configuration and a global
-error store. [Providers](../ui/providers/providers.tsx) connects these modules to the
-React tree.
+`src/shared/lib` provides the foundational Web3, HTTP, caching, error-reporting, and
+utility modules wired into the application by [Providers](../ui/README.md).
 
-## Web3 client
+## Directory layout
 
-[wagmi.ts](web3/wagmi.ts) builds viem HTTP clients for the
-[configured chains](../config/README.md#network-selection), initializes RainbowKit
-connectors in the browser and converts wagmi/viem exceptions into project EVM errors.
-Reactive connection and chain state lives in the
-[wallet domain](../../domains/wallet/store/evm-store.ts).
+- `web3/wagmi.ts`: SSR-enabled `wagmiConfig`, `createChainTransport` (building viem `fallback` or `http` transports from `chainConfig.rpcUrls`), RainbowKit browser connectors, and `convertMaybeEvmError`.
+- `http/ky.ts`: `apiRequest` (for `/api/**`) and `httpRequest` (for external HTTP APIs).
+- `http/next.ts`: `withResponse` wrapper for local Next.js route handlers.
+- `http/react-query.ts`: shared `queryClient` (60s stale time, retries disabled, viem `stringify` key hashing, and global cache error forwarding).
+- `errors/` & `runtime/`: `BaseError` hierarchy (`TimeoutError`, `HttpRequestError`, `ApiRequestError`, EVM errors), `errorStore`, and browser `error` / `unhandledrejection` listeners.
+- `utils/`: pure cross-domain formatters/helpers and `cn.ts` (shadcn class merge helper).
+- `abis/`: cross-domain contract ABIs shared by multiple domains (single-domain ABIs belong in `src/domains/<domain>/abis/`).
 
-## HTTP and caching
+## HTTP and unified error contract
 
-[ky.ts](http/ky.ts) provides the [JSON request helpers](../../domains/README.md#url-resolution)
-and converts structured `{ success: false, error }` responses into `ApiRequestError`.
-[react-query.ts](http/react-query.ts) configures a 60-second stale time for queries,
-disables query retries and hashes query keys with viem's `stringify`.
+Both [withResponse](http/next.ts) and the [Hono API](../../../../api/README.md#error-responses)
+emit the same error JSON envelope, which `apiRequest` parses into `ApiRequestError`:
 
-[withResponse](http/next.ts) wraps Next.js route handlers and emits the same error
-envelope as the [Hono service](../../../../api/README.md#error-responses).
+| Outcome                                 | HTTP status | Response envelope                                                                                                            |
+| --------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Success                                 | `200`       | JSON handler result                                                                                                          |
+| Expected `BaseError` (`needFix: false`) | `400`       | `{"success":false,"error":{"code":error.name,"message":error.message,"details":publicData}}` (`details` omitted when `null`) |
+| Unexpected or `needFix: true` error     | `500`       | `{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}`                               |
 
-| Next.js handler outcome           | HTTP status | JSON body                                                                                                                                  |
-| --------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Success                           | 200         | Handler result                                                                                                                             |
-| `BaseError` with `needFix: false` | 400         | `{"success":false,"error":{"code":error.name,"message":error.message,"details":publicData}}` (omits `details` when `publicData` is `null`) |
-| Other exception                   | 500         | `{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}`                                             |
-
-The wrapper logs unexpected exceptions on the server. It keeps `BaseError.data` and
-`cause` private. Only use `needFix: false` for client-safe names and messages.
+Keep sensitive diagnostics in `BaseError.data` / `cause` (logged server-side only) and
+put only client-safe fields in `publicData`.
 
 ## Error handling
 
-1. React Query's query and mutation caches report failures to
-   [errorStore](errors/error-store.ts). [initializeErrorStore](runtime/init-error-store.ts)
-   also forwards browser errors and unhandled rejections carrying an `Error`.
-2. The store calls `convertMaybeEvmError` to translate recognized wagmi and viem
-   errors into project errors.
-3. [ErrorHandler](../ui/providers/error-handler.tsx) consumes and clears the stored
-   error. It logs diagnostics and schedules a toast for an unhandled
-   [BaseError](errors/base.ts). It suppresses repeated messages for one second.
+1. `QueryCache`, `MutationCache`, and `initializeErrorStore` forward failures to `errorStore`.
+2. `errorStore` runs `convertMaybeEvmError` to normalize wagmi and viem errors into `BaseError` subclasses.
+3. `ErrorHandler` logs diagnostics and displays a deduplicated toast for unhandled `BaseError` instances (`error.handled === false`).
 
-## Utilities and assets
+## Modification rules
 
-- [formatters.ts](utils/formatter/formatters.ts) formats numbers, text and time.
-- [misc.ts](utils/formatter/misc.ts) converts token amounts between decimal strings
-  and raw integers and provides the `notNullish` type guard.
-- [cn.ts](utils/cn.ts) exposes `cn` for class name composition.
-- `abis/` is reserved for shared cross-domain contract ABIs (domain-specific ABIs live
-  inside `src/domains/<domain>/abis/`).
+1. Treat `errors/`, `http/`, `runtime/`, `web3/`, and `utils/cn.ts` as stable cross-domain infrastructure; do not modify `utils/cn.ts` or alter transport/error contracts during routine feature work.
+2. Never import from `src/domains/**` or `src/widgets/**` inside `src/shared/lib/**`.
+3. Cover pure utilities, transport logic, and error classes with colocated unit tests in nested `test/<name>.test.ts` files.

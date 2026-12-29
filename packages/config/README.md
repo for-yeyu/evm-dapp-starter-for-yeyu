@@ -1,34 +1,51 @@
-# Shared configuration
+# Workspace Configuration (`packages/config`)
 
-The private `config` package exposes three TypeScript entry points through
-[package.json](package.json). Each application imports the entry for its runtime.
+`packages/config` is the repository's single environment-reading and startup-validation
+boundary. Applications never access `process.env` directly; they import typed config
+entries from this package.
 
-| Import                                   | Consumer                                                        | Responsibility                                                                                        |
-| ---------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [`config/web/client`](src/web/client.ts) | [Web configuration](../../apps/web/src/shared/config/README.md) | Exposes the app name, environment, WalletConnect project ID and optional API base URL to browser code |
-| [`config/web/server`](src/web/server.ts) | [Next.js config](../../apps/web/next.config.ts)                 | Validates the Web environment with Zod when the module loads                                          |
-| [`config/api/server`](src/api/server.ts) | [API config](../../apps/api/src/config/app.ts)                  | Validates the environment, listening port, CORS origins and optional service name                     |
+## Package exports
 
-[env.ts](src/env.ts) is the single module in the repository allowed to read
-`process.env` (enforced by Oxlint). [web/env.ts](src/web/env.ts) and
-[api/env.ts](src/api/env.ts) select the fields each application uses.
-[shared/environment.ts](src/shared/environment.ts) defines the allowed environment
-names and the `Environment` type. The browser entry imports only the Web values and
-types. Server entry points own the Zod schemas.
+| Export              | Target consumer                                             | Responsibility                                                                    |
+| ------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `config/web/client` | `apps/web/src/shared/config/*`                              | Browser-safe public Web configuration with lightweight runtime narrowing (no Zod) |
+| `config/web/server` | `apps/web/next.config.ts` and `apps/web/vitest.setup.ts`    | Startup/build Zod validation for Web environment variables                        |
+| `config/api/server` | `apps/api/src/config/app.ts` and `apps/api/vitest.setup.ts` | Startup Zod validation for API environment variables                              |
+
+## Internal structure
+
+```text
+packages/config/src/
+  env.ts                 # Sole module permitted to read process.env (enforced by Oxlint)
+  shared/environment.ts  # Shared Environment union ('development' | 'production')
+  web/
+    env.ts               # Picks NEXT_PUBLIC_* variables for Web
+    client.ts            # Browser-safe public config (must never import zod)
+    server.ts            # Zod schema validation for Web startup/build
+  api/
+    env.ts               # Picks API_* and shared environment variables for Hono
+    server.ts            # Zod schema validation for API startup
+```
 
 ## Configuration sources
 
-| Process                                                      | Source                                                                          | Local override                                                        |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Development & tests (`dev`, `test*`, `*:dev`, `*:test`)      | Root [scripts](../../package.json) inject root `.env.development` via `dotenvx` | Root `.env.development.local`                                         |
-| Local build & start (`build`, `start`, `*:build`, `*:start`) | Root [scripts](../../package.json) inject root `.env.production` via `dotenvx`  | Root `.env.production.local` or variables set in the shell / platform |
+| Lifecycle                                                         | Injected file                                      | Local override                                           |
+| ----------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------- |
+| Development & tests (`dev`, `test*`, `*:dev`, `*:test`)           | Root `.env.development` via root `dotenvx` scripts | Root `.env.development.local`                            |
+| Production build & start (`build`, `start`, `*:build`, `*:start`) | Root `.env.production` via root `dotenvx` scripts  | Root `.env.production.local` or platform shell variables |
 
-Existing shell and platform environment variables always take highest precedence over
-`.env*` files, and `*.local` files override their base `.env.<mode>` counterparts.
-The repository tracks shared non-secret defaults in the two root environment files and
-ignores `*.local` and `.env.keys`. Workspace directories under `apps/*` contain no
-`.env*` files or symlinks.
+Shell and platform environment variables take highest precedence, followed by `*.local`
+files, then base `.env.<mode>` files. Never add `.env*` files inside `apps/*` or
+`packages/*`, and never add fallback defaults in `vitest.setup.ts`.
 
-[Turbo](../../turbo.json) passes the application variables to development and start
-tasks, and fingerprints the public Web values in the build cache key.
-See the [variable reference](../../README.md#environment-configuration) for required values.
+## How to add configuration
+
+1. **Decide whether it belongs in `.env*`**:
+   - Static values committed to code (supported chains, fallback RPC endpoints, contract addresses, UI constants) belong directly in `apps/web/src/shared/config/*.ts` or domain files — **not** here.
+   - Deployment-varying values or secrets belong in `.env*` and `packages/config`.
+2. **Wire a new environment variable**:
+   - Read `process.env.<KEY>` using static dot access in `src/env.ts`.
+   - Forward it in `src/web/env.ts` or `src/api/env.ts`.
+   - Validate it with Zod in the matching `server.ts` (and expose public `NEXT_PUBLIC_*` values in `src/web/client.ts` without importing `zod`).
+   - Add the key to root `.env.development` / `.env.production` (if required) and to [turbo.json](../../turbo.json) `env` / `passThroughEnv`.
+   - Expose it through a focused module in `apps/web/src/shared/config/` or `apps/api/src/config/app.ts`, and cover validation behavior in colocated `test/*.test.ts`.

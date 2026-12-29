@@ -1,54 +1,46 @@
-# Business Domains
+# Business Domains (`apps/web/src/domains`)
 
-`apps/web/src/domains` organizes features by business capability rather than technical
+`src/domains` organizes product features by business capability rather than technical
 layer. Each domain colocates its UI components, React Query and wagmi hooks, HTTP
-request functions, Zustand stores, contract ABIs and shared types.
+request functions, Zustand stores, contract ABIs, types, and pure helpers.
 
-## Domain layout
+## Domain directory layout
 
-Create only the folders and files a domain actually needs. Do not create empty
-template folders or `index.ts` barrel exports.
+Create only the folders and files a domain actually needs. Never create empty placeholder
+directories or `index.ts` barrel exports.
 
 ```text
 apps/web/src/domains/<domain>/
-  components/   # Page composition entry (<domain>-page.tsx) and kebab-case section components
-  hooks/        # React Query hooks and focused wagmi/viem chain hooks
-  api/          # Typed HTTP request functions using apiRequest or httpRequest
-  store/        # Domain Zustand store and runtime watchers
+  components/   # Page composition entry (<domain>-page.tsx) and kebab-case child components
+  hooks/        # Focused React Query hooks (use-*.ts) and wagmi/viem web3 hooks
+  api/          # Typed HTTP request functions using apiRequest or httpRequest (+ test/)
+  store/        # Domain Zustand stores and runtime watchers (+ test/)
   types/        # Shared domain and API contracts
   abis/         # Domain-specific contract ABIs
-  utils/        # Pure domain helper functions
+  utils/        # Pure domain helper functions (+ test/)
 ```
 
-## Included domains
+## Internal boundaries and data flow
 
-| Domain   | Modules                                                                                                                                                                                                                                     | Responsibility                                                                                                 |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `home`   | [HomePage](home/components/home-page.tsx)                                                                                                                                                                                                   | Home page composition entry rendered by `/`                                                                    |
-| `wallet` | [Connect](wallet/components/connect.tsx), [SwitchChain](wallet/components/switch-chain.tsx), [AccountIcon](wallet/components/account-icon.tsx), [evmStore](wallet/store/evm-store.ts), [initializeEvmStore](wallet/store/init-evm-store.ts) | Wallet connection modal, disconnect action, network selector, avatar and reactive wagmi connection/chain state |
+Client components must never call `fetch`, `ky`, `apiRequest`, or `httpRequest` directly,
+and must not inline monolithic page logic in `<domain>-page.tsx`.
 
-## Data flow within a domain
+1. **Page composition**: Keep `<domain>-page.tsx` as a clean composition entry and split sections or stateful blocks into focused kebab-case files in `components/`.
+2. **HTTP reads and writes**: `components/*` -> `hooks/*` (`useQuery` / `useMutation`) -> `api/*` (`apiRequest` / `httpRequest`).
+3. **Wallet and chain actions**: `components/*` -> focused `hooks/*` over wagmi/viem. Keep contract simulation, transaction submission, and receipt tracking in separate single-responsibility hooks, and never route RPC calls through `api/`.
+4. **Client state**: Use Zustand (`store/`) when distant components share client state; do not introduce React Context for domain state.
+5. **Query keys and errors**: Prefix React Query keys with the domain and resource (for example `['swap', 'quote', { chainId, account }]`). Let `QueryCache` and `MutationCache` report errors to `errorStore` without local `try`/`catch` masking; if a form renders inline feedback for a `BaseError`, set `error.handled = true` synchronously in `onError`.
 
-Client components never call HTTP endpoints or `ky` directly.
+Cross-domain rules:
 
-1. **HTTP reads and writes**: `components/*` -> `hooks/*` (`useQuery` / `useMutation`) -> `api/*` (`apiRequest` / `httpRequest`).
-2. **Wallet and chain actions**: `components/*` -> focused `hooks/*` over wagmi/viem (keeping simulation, submission and receipt tracking separate).
-
-Start React Query keys with the domain and resource (for example `['swap', 'quote', { chainId, account }]`).
-When a form renders its own feedback for a project `BaseError`, set `handled = true` on
-that error instance synchronously in `onError` so the global toast handler skips it.
+- Keep code inside its owning domain until at least two domains genuinely need a domain-agnostic primitive (promote to [src/shared](../shared/README.md) only then).
+- Foundational capability domains (such as `wallet`) may expose concrete store or component modules to feature domains and layout widgets, while feature domains must avoid circular imports.
 
 ## URL resolution
 
-HTTP request functions import transport helpers from [shared/lib/http/ky.ts](../shared/lib/http/ky.ts).
+Domain `api/*` modules must use transport helpers from [shared/lib/http/ky.ts](../shared/lib/http/ky.ts):
 
-| Helper        | URL behavior                                                                                                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `httpRequest` | Sends the supplied URL and ky options. Use a full URL for a separate HTTP origin.                                                                                                   |
-| `apiRequest`  | Supplies `${apiConfig.apiBaseUrl}/api` when `NEXT_PUBLIC_API_BASE_URL` is set, or `/api` on the browser's origin when omitted. Converts structured API errors to `ApiRequestError`. |
-
-With the development settings, Web runs on port 2233, [Hono](../../../api/README.md)
-serves `GET /api/health` on port 2222, and `.env.development` sets
-`NEXT_PUBLIC_API_BASE_URL=http://localhost:2222` so `apiRequest({ url: 'health' })`
-reaches Hono directly over CORS. Leave `NEXT_PUBLIC_API_BASE_URL` unset when serving
-`/api` from the same origin (such as a reverse proxy or Next.js route handlers).
+| Helper        | When to use         | Behavior                                                                                                                                                                     |
+| ------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apiRequest`  | `/api/**` endpoints | Prepends `${apiConfig.apiBaseUrl}/api` when `NEXT_PUBLIC_API_BASE_URL` is configured, or same-origin `/api` when omitted. Maps structured error bodies to `ApiRequestError`. |
+| `httpRequest` | External HTTP APIs  | Sends the supplied full URL and `ky` options without `/api` prefixing. Maps timeouts and HTTP failures to `TimeoutError` and `HttpRequestError`.                             |

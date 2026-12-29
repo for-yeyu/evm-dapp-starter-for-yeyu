@@ -1,77 +1,65 @@
-# Hono API
+# Hono API (`apps/api`)
 
-[server.ts](src/server.ts) starts `@hono/node-server` on the validated port from
-[config/app.ts](src/config/app.ts), logs structured startup metadata, and closes the
-listener gracefully on `SIGINT` and `SIGTERM`. [app.ts](src/app.ts) assembles the
-`Hono<AppEnv>` instance under `/api`, registers error handlers, attaches request ID
-logging, security headers and CORS, and mounts feature controllers. Importing
-`honoApp` directly provides an in-memory request handler (`honoApp.request()`) for
-tests or serverless runtimes without opening a socket.
+`apps/api` is a standalone Node.js HTTP service powered by Hono and mounted under `/api`.
+`src/server.ts` owns the TCP listener and `SIGINT` / `SIGTERM` graceful shutdown;
+`src/app.ts` owns global middleware and route mounting so `honoApp.request()` can be
+exercised directly in tests without opening a network port.
 
-## Architecture
+## Directory layout
 
 ```text
 apps/api/src/
-  server.ts                Node.js entrypoint with SIGINT/SIGTERM graceful shutdown
-  app.ts                   Hono<AppEnv> assembly, middleware and route mounting
+  server.ts                # Node.js server entrypoint and graceful shutdown
+  app.ts                   # Hono<AppEnv> instance, global middleware, controller mounting
   config/
-    app.ts                 Validated runtime config from config/api/server
+    app.ts                 # Validated runtime config imported from config/api/server
   lib/
     logger/
-      logger.ts            Pino logger (JSON in production, pino-pretty in dev)
+      logger.ts            # Pino logger (JSON in production, pino-pretty in development)
     http/
-      request-context.ts   AppEnv variables (requestId and request-scoped logger)
-      request-logger.ts    x-request-id propagation, timing and status-based logs
-      error-code.ts        Public error code constants
-      app-error.ts         Expected application error class with HTTP status mapping
-      error-response.ts    Global onError and notFound JSON serializers
-      z-validator.ts       Zod validation middleware mapping schema issues to AppError
+      request-context.ts   # AppEnv context variables (requestId, request-scoped logger)
+      request-logger.ts    # x-request-id propagation and latency/status logging
+      error-code.ts        # Public error code constants
+      app-error.ts         # Expected client-facing error class with HTTP status mapping
+      error-response.ts    # Global onError and notFound JSON serializers
+      z-validator.ts       # Zod validation middleware converting issues into AppError
   modules/
-    health/
-      health.controller.ts HTTP routes for GET /api and GET /api/health
-      health.service.ts    Pure health and service overview logic
+    <feature>/             # Self-contained feature modules
 ```
 
-Keep dependencies directional:
+Keep dependencies strictly directional:
 
 ```text
 app.ts -> modules/<feature>/<feature>.controller.ts -> <feature>.schema.ts / <feature>.service.ts
 ```
 
-## Built-in endpoints
-
-| Method | Path          | Handler                                                     | Success response                                           |
-| ------ | ------------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
-| GET    | `/api`        | [healthController](src/modules/health/health.controller.ts) | `200` with `{"message":"Hello Hono~","environment":"..."}` |
-| GET    | `/api/health` | [healthController](src/modules/health/health.controller.ts) | `200` with `{"status":"ok"}`                               |
-
-Every response includes `x-request-id` and standard security headers from
-`hono/secure-headers`. CORS origins are controlled by `API_CORS_ORIGINS` (comma-separated
-URLs or `*`).
-
 ## Adding a feature module
 
-Create a directory under `src/modules/<feature>`:
+Create only the files your module needs under `src/modules/<feature>/` (never create
+empty placeholder files or `index.ts` barrel exports):
 
 ```text
 src/modules/<feature>/
-  <feature>.controller.ts
-  <feature>.service.ts
-  <feature>.schema.ts
-  <feature>.middleware.ts   # optional route guard / context setup
+  <feature>.controller.ts  # Route definitions, zValidator middleware, HTTP status/JSON output
+  <feature>.service.ts     # Business logic and external/persistence calls (no Hono Context)
+  <feature>.schema.ts      # Zod schemas for param, query, and json payloads
+  <feature>.middleware.ts  # Optional route-scoped guard or context enrichment
   test/
     <feature>.controller.test.ts
 ```
 
-- Define Zod schemas in `<feature>.schema.ts` using `zod`.
-- Validate `param`, `query`, or `json` input with [zValidator](src/lib/http/z-validator.ts)
-  and read typed values via `context.req.valid(...)`.
-- Mount the controller in [app.ts](src/app.ts) with `honoApp.route('/<resource>', controller)`.
+Usage rules:
+
+1. Validate request `param`, `query`, and `json` inputs with `zValidator` from `src/lib/http/z-validator.ts` and read typed values via `context.req.valid(...)`.
+2. Log within handlers using `context.get('logger')` so log entries include `requestId`.
+3. Mount the controller in `src/app.ts` via `honoApp.route('/<resource>', <feature>Controller)`.
+4. Test public route contracts in `test/<feature>.controller.test.ts` via `honoApp.request(...)`.
 
 ## Error responses
 
-[error-response.ts](src/lib/http/error-response.ts) serializes failures as JSON and
-records them through the request-scoped logger (`context.get('logger')`).
+Do not wrap normal controller/service logic in local `try`/`catch` blocks. Throw
+`AppError` with an `errorCode` from `src/lib/http/error-code.ts` for expected failures,
+and let `error-response.ts` serialize all errors into the unified envelope:
 
 ```json
 {
@@ -84,23 +72,16 @@ records them through the request-scoped logger (`context.get('logger')`).
 }
 ```
 
-- [AppError](src/lib/http/app-error.ts) maps [error codes](src/lib/http/error-code.ts)
-  (`BAD_REQUEST`, `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`,
-  `CONFLICT`, `TOO_MANY_REQUESTS`, `INTERNAL_SERVER_ERROR`) to HTTP statuses.
-- Hono `HTTPException` statuses `400`, `401`, `403`, `404`, and `429` map to their
-  corresponding public error codes.
-- Unexpected errors log at `error` level and return HTTP `500` with
-  `INTERNAL_SERVER_ERROR` and `Internal server error`.
+Unexpected exceptions are logged at `error` level and redacted to HTTP `500` with code
+`INTERNAL_SERVER_ERROR`.
 
 ## Pure-frontend projects
 
-`apps/web` has zero package or build dependencies on `apps/api`, and `config/web/*`
-does not validate `API_*` variables:
+`apps/web` has no package or build dependency on `apps/api`:
 
-- **Keep dormant**: run `pnpm run web:dev` and `pnpm run web:build`; deploy `apps/web`
-  without setting `API_PORT` or `API_CORS_ORIGINS`.
-- **Remove completely**: delete `apps/api` (`rm -rf apps/api`). Pre-commit type checks
-  use `vp run -r --if-present typecheck` and continue working without edits.
+- **Leave dormant**: run `pnpm run web:dev` / `pnpm run web:build` without setting `API_*` variables in deployment.
+- **Remove completely**: delete `apps/api` (`rm -rf apps/api`) if no standalone backend is needed.
 
-See [configuration sources](../../packages/config/README.md#configuration-sources) for
-startup settings and [Web domains](../web/src/domains/README.md#url-resolution) for browser routing.
+See [configuration sources](../../packages/config/README.md#configuration-sources) and
+[Web URL resolution](../web/src/domains/README.md#url-resolution) for cross-origin and
+same-origin routing.

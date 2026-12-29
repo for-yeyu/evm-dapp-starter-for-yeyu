@@ -1,27 +1,27 @@
-# Web configuration
+# Web Configuration (`apps/web/src/shared/config`)
 
-[Next.js configuration](../../../next.config.ts) imports `config/web/server` to validate
-Web settings. The modules here read public values from `config/web/client` and expose
-them to domains and shared infrastructure.
+`src/shared/config` exposes typed, browser-safe runtime configuration to domains,
+widgets, and shared infrastructure. Environment-backed settings are validated at
+Next.js startup/build by `import 'config/web/server'` in [next.config.ts](../../../next.config.ts)
+and read at runtime from `config/web/client`.
 
-| Module                           | Export                                       | Consumers                                                                                                     |
-| -------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [app.ts](app.ts)                 | `appConfig`                                  | The root layout and header use the app name. RainbowKit connectors use the name and WalletConnect project ID. |
-| [api.ts](api.ts)                 | `apiConfig`                                  | [apiRequest](../lib/http/ky.ts) uses the optional `apiBaseUrl` when resolving `/api` endpoints.               |
-| [environment.ts](environment.ts) | `environmentConfig`, `Environment`           | Chain configuration selects the network set using `NEXT_PUBLIC_ENVIRONMENT`.                                  |
-| [chains.ts](chains.ts)           | `chainConfig`, `ChainId`, `SupportedChainId` | wagmi, the wallet store and the network selector share chain metadata and ordering.                           |
+## Modules by concern
 
-## Network selection
+| Module                           | Responsibility                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------- |
+| [app.ts](app.ts)                 | Application display name and WalletConnect project ID                                       |
+| [api.ts](api.ts)                 | Optional `apiBaseUrl` consumed by `apiRequest` for `/api` endpoint resolution               |
+| [environment.ts](environment.ts) | Active `Environment` (`development` or `production`)                                        |
+| [chains.ts](chains.ts)           | `ChainId`, environment-scoped supported EVM chains, and static multi-endpoint fallback RPCs |
 
-| Environment   | First chain        | Second chain              |
-| ------------- | ------------------ | ------------------------- |
-| `development` | Sepolia (11155111) | Arbitrum Sepolia (421614) |
-| `production`  | Ethereum (1)       | Arbitrum One (42161)      |
+## How to configure and extend
 
-The [wallet EVM store](../../domains/wallet/store/evm-store.ts) initializes the selected
-chain from the first supported ID. It keeps the connector's chain ID separately so the
-header can identify a network mismatch.
-
-The [config package](../../../../../packages/config/README.md) owns the environment
-reader and validation schemas. The [Web client entry](../../../../../packages/config/src/web/client.ts)
-defines the application name.
+1. **Chains, RPC endpoints, and static protocol constants**:
+   - Edit `chains.ts` directly (or add a focused concern module such as `contracts.ts`).
+   - Every `ChainId` entry in `chains.ts` must define its `chains` metadata and `rpcUrls` fallback array (`satisfies Record<ChainId, readonly [string, ...string[]]>`). Do not move static RPC lists or contract addresses into `.env*`.
+2. **Environment-backed settings**:
+   - Never read `process.env` here; wire deployment-varying variables through [packages/config](../../../../../packages/config/README.md) first, then expose them from a focused module in this directory.
+   - Never import `zod` or server-only modules into browser-reachable config files.
+   - Only create a `server.ts` (with `import 'server-only'`) if a local Next.js server component or route handler genuinely requires a private Web-only secret.
+3. **Testing**:
+   - Cover config modules with colocated Vitest unit tests under `test/<name>.test.ts`.

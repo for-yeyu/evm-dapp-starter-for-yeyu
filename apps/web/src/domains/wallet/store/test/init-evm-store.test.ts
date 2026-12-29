@@ -75,16 +75,16 @@ describe('initializeEvmStore', () => {
     expect(evmStore.getState().connectorAccount).toBe(account)
 
     const nextConnection = {
-      chainId: ChainId.ArbitrumSepolia,
+      chainId: ChainId.Mainnet,
       address: '0x0000000000000000000000000000000000000002',
     }
     connectionListener?.(nextConnection)
-    getChainIdMock.mockReturnValue(ChainId.ArbitrumSepolia)
+    getChainIdMock.mockReturnValue(ChainId.Mainnet)
     chainIdListener?.()
 
-    expect(evmStore.getState().connectorChainId).toBe(ChainId.ArbitrumSepolia)
+    expect(evmStore.getState().connectorChainId).toBe(ChainId.Mainnet)
     expect(evmStore.getState().connectorAccount).toBe(nextConnection.address)
-    expect(evmStore.getState().chainId).toBe(ChainId.ArbitrumSepolia)
+    expect(evmStore.getState().chainId).toBe(ChainId.Sepolia)
 
     firstCleanup()
     expect(stopConnection).not.toHaveBeenCalled()

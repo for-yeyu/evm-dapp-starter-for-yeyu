@@ -1,19 +1,51 @@
 import { BaseError as WagmiBaseError } from '@wagmi/core'
 import {
+  createClient,
   BaseError as ViemBaseError,
   UserRejectedRequestError as ViemUserRejectedRequestError,
 } from 'viem'
+import { sepolia } from 'viem/chains'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { appConfig } from '@/shared/config/app'
 import { chainConfig } from '@/shared/config/chains'
 import { UnknownEvmError, UserRejectedRequestError } from '../../errors/evm'
-import { convertMaybeEvmError, wagmiConfig } from '../wagmi'
+import { convertMaybeEvmError, createChainTransport, wagmiConfig } from '../wagmi'
 
 describe('wagmiConfig', () => {
-  it('creates a client for a supported chain', () => {
-    const client = wagmiConfig.getClient({ chainId: chainConfig.supportedChainIds[0] })
+  it('enables SSR mode and builds fallback transports from static chainConfig.rpcUrls', () => {
+    const chainId = chainConfig.supportedChainIds[0]
+    const client = wagmiConfig.getClient({ chainId })
 
-    expect(client.chain.id).toBe(chainConfig.supportedChainIds[0])
+    expect(wagmiConfig._internal.ssr).toBe(true)
+    expect(client.chain.id).toBe(chainId)
+    expect(client.transport.type).toBe('fallback')
+    expect(client.transport.transports).toHaveLength(chainConfig.rpcUrls[chainId].length)
+  })
+})
+
+describe('createChainTransport', () => {
+  it('uses a single HTTP transport when one RPC URL is configured', () => {
+    const client = createClient({
+      chain: sepolia,
+      transport: createChainTransport(['https://rpc.example.com']),
+    })
+
+    expect(client.transport.type).toBe('http')
+  })
+
+  it('uses a fallback transport when multiple RPC URLs are configured', () => {
+    const client = createClient({
+      chain: sepolia,
+      transport: createChainTransport([
+        'https://primary.rpc.example',
+        'https://backup.rpc.example',
+      ]),
+    })
+
+    expect(client.transport.type).toBe('fallback')
+    expect('transports' in client.transport ? client.transport.transports : undefined).toHaveLength(
+      2,
+    )
   })
 })
 

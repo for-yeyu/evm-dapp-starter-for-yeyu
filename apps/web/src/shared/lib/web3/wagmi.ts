@@ -2,18 +2,29 @@ import { getDefaultWallets } from '@rainbow-me/rainbowkit'
 import { createConfig, BaseError as WagmiBaseError } from '@wagmi/core'
 import {
   createClient,
+  fallback,
   http,
   BaseError as ViemBaseError,
   UserRejectedRequestError as ViemUserRejectedRequestError,
 } from 'viem'
 import { appConfig } from '@/shared/config/app'
-import { chainConfig } from '@/shared/config/chains'
+import { type ChainId, chainConfig } from '@/shared/config/chains'
 import { UnknownEvmError, UserRejectedRequestError } from '../errors/evm'
+
+export function createChainTransport(urls: readonly string[]) {
+  if (urls.length <= 1) {
+    return http(urls[0])
+  }
+
+  return fallback(urls.map((url) => http(url)))
+}
 
 export const wagmiConfig = createConfig({
   chains: chainConfig.supportedChains,
+  ssr: true,
   client: ({ chain }) => {
-    return createClient({ chain, transport: http() })
+    const urls = chainConfig.rpcUrls[chain.id as ChainId] ?? chain.rpcUrls.default.http
+    return createClient({ chain, transport: createChainTransport(urls) })
   },
   connectors:
     typeof window !== 'undefined'

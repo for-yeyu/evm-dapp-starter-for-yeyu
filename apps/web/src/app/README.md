@@ -1,26 +1,39 @@
-# App Router
+# App Router (`apps/web/src/app`)
 
-Next.js resolves routes in `apps/web/src/app`. Route entries remain thin and delegate
-page composition to feature domains under [src/domains](../domains/README.md).
+`src/app` is the thin Next.js App Router boundary responsible only for URL mapping,
+document metadata, root layout mounting, framework error boundaries, and optional local
+Next.js route handlers.
 
-## Route map
+## Directory responsibilities
 
-| URL | App Router entry                       | Domain page component                                |
-| --- | -------------------------------------- | ---------------------------------------------------- |
-| `/` | [(home)/page.tsx](%28home%29/page.tsx) | [HomePage](../domains/home/components/home-page.tsx) |
+- `layout.tsx`: mounts global stylesheets, font variables, [Providers](../shared/ui/README.md), and top-level [layout widgets](../widgets/README.md).
+- `error.tsx` and `not-found.tsx`: segment error and 404 boundaries.
+- `<route>/page.tsx`: thin route entries delegating directly to a domain page component.
+- `api/**/route.ts` (optional): local Next.js Route Handlers when a route must run inside the Next.js server rather than `apps/api`.
 
-Each `page.tsx` exports a default `Page` function and renders the concrete page entry
-component from its matching domain.
+## How to add a page route
 
-## Shared layout and boundaries
+Keep route files minimal and free of business hooks, data fetching, or complex UI markup:
 
-- [layout.tsx](layout.tsx) sets the title from `appConfig.appName`, imports
-  [global styles](../shared/styles/README.md) and applies font variables to the body.
-  It wraps [Header](../widgets/header/header.tsx) and page content in
-  [Providers](../shared/ui/providers/providers.tsx).
-- [error.tsx](error.tsx) renders a client error boundary for the route segment.
-- [not-found.tsx](not-found.tsx) renders the missing-page view. Both views link to
-  the home page and use the shared button variants.
+```tsx
+import { SwapPage } from '@/domains/swap/components/swap-page'
 
-The [Hono service](../../../api/README.md) owns `GET /api/health`. This route tree
-contains no Next.js API handlers.
+export default function Page() {
+  return <SwapPage />
+}
+```
+
+Rules:
+
+1. Export `default function Page()` or `default function Layout()`.
+2. Import the concrete `<domain>-page.tsx` module from `@/domains/<domain>/components/<domain>-page` (no barrel `index.ts`).
+3. Put all section components, hooks, stores, and styles for that feature inside `src/domains/<domain>/`.
+
+## How to add a local Next.js route handler
+
+Prefer `apps/api` for backend HTTP endpoints. When a local Next.js handler under
+`src/app/api/**/route.ts` is genuinely required:
+
+1. Wrap the handler with `withResponse` from `@/shared/lib/http/next` instead of returning `NextResponse.json` directly.
+2. Throw a `BaseError` subclass (`needFix: false` for expected client-facing errors, with optional `publicData`) and avoid local `try`/`catch` error masking.
+3. Add colocated tests in `test/route.test.ts` beside `route.ts`.
