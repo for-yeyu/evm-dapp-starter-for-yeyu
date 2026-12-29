@@ -35,12 +35,15 @@ packages/config/src/
 
 | Lifecycle                                                         | Injected file                                      | Local override                                           |
 | ----------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------- |
-| Development & tests (`dev`, `test*`, `*:dev`, `*:test`)           | Root `.env.development` via root `dotenvx` scripts | Root `.env.development.local`                            |
+| Development (`dev`, `*:dev`)                                      | Root `.env.development` via root `dotenvx` scripts | Root `.env.development.local`                            |
+| Tests (`test`, `test:watch`, `test:coverage`, `*:test`)           | Root `.env.development` via `dotenvx --overload`   | No local override                                        |
 | Production build & start (`build`, `start`, `*:build`, `*:start`) | Root `.env.production` via root `dotenvx` scripts  | Root `.env.production.local` or platform shell variables |
 
-Shell and platform environment variables take highest precedence, followed by `*.local`
-files, then base `.env.<mode>` files. Never add `.env*` files inside `apps/*` or
-`packages/*`, and never add environment fallback defaults in `vitest.setup.ts`.
+For development and production, shell and platform environment variables take highest precedence,
+followed by `*.local` files, then base `.env.<mode>` files. Root test scripts load only
+`.env.development`, overriding matching shell variables and skipping `.env.development.local`.
+Never add `.env*` files inside `apps/*` or `packages/*`, and never add environment fallback
+defaults in `vitest.setup.ts`.
 
 The API accepts `API_CORS_ORIGINS=*` only in development. Production startup requires
 one or more comma-separated HTTP(S) origins, such as `https://app.example.com`.
@@ -57,5 +60,5 @@ wildcard hosts, credentials, paths, queries and fragments.
    - Forward it in `src/web/env.ts` or `src/api/env.ts`.
    - Define validation and normalization in `src/schemas/web.ts` or `src/schemas/api.ts`. Map the parsed field in the matching `server.ts`.
    - Expose public `NEXT_PUBLIC_*` values in `src/web/client.ts`. Keep Zod and `src/schemas/` out of browser imports.
-   - Add the key to root `.env.development` / `.env.production` (if required) and to [turbo.json](../../turbo.json) `env` / `passThroughEnv`.
+   - Update the root environment files and [Turbo configuration](../../turbo.json). For test inputs, update the corresponding [Web](../../apps/web/turbo.json) or [API](../../apps/api/turbo.json) task variables.
    - Expose it through a focused module in `apps/web/src/shared/config/` or `apps/api/src/config/app.ts`, and cover validation behavior in colocated `test/*.test.ts`.

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "env": ["NEXT_PUBLIC_ENVIRONMENT", "API_PORT", "API_SERVICE_NAME", "API_CORS_ORIGINS"]
+    },
+    "test:watch": {
+      "passThroughEnv": [
+        "NEXT_PUBLIC_ENVIRONMENT",
+        "API_PORT",
+        "API_SERVICE_NAME",
+        "API_CORS_ORIGINS"
+      ]
+    },
+    "test:coverage": {
+      "env": ["NEXT_PUBLIC_ENVIRONMENT", "API_PORT", "API_SERVICE_NAME", "API_CORS_ORIGINS"]
+    }
+  }
+}

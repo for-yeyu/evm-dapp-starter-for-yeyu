@@ -5,7 +5,7 @@ utility modules wired into the application provider composition and domain modul
 
 ## Directory layout
 
-- `web3/wagmi.ts`: SSR-enabled `wagmiConfig`, `createChainTransport` (building viem RPC fallback or HTTP transports from `chainConfig.rpcUrls`), RainbowKit browser connectors, and `convertMaybeEvmError`.
+- `web3/wagmi.ts`: SSR-enabled `wagmiConfig`, `createChainTransport` (building viem RPC fallback or HTTP transports from `chainConfig.rpcUrls`), and RainbowKit browser connectors.
 - `http/ky.ts`: `apiRequest` (for `/api/**`) and `httpRequest` (for external HTTP APIs).
 - `http/next.ts`: `withResponse` wrapper for local Next.js route handlers.
 - `http/react-query.ts`: shared `queryClient` (60s stale time, retries disabled, viem `stringify` key hashing, and global cache error forwarding).
@@ -30,7 +30,7 @@ put only client-safe fields in `publicData`.
 ## Error handling
 
 1. `QueryCache`, `MutationCache`, and `initializeErrorStore` forward failures to `errorStore`.
-2. `errorStore` runs `convertMaybeEvmError` to normalize wagmi and viem errors into `BaseError` subclasses.
+2. `errorStore` uses [normalizeEvmError](errors/normalize-evm-error.ts) to classify wagmi and viem errors, including nested user rejections, without initializing wallet connectors or RPC clients.
 3. `ErrorHandler` logs diagnostics and displays a deduplicated toast for unhandled `BaseError` instances (`error.handled === false`).
 
 ## Modification rules

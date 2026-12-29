@@ -1,11 +1,9 @@
 'use client'
 
 import type { ComponentProps, FC } from 'react'
-import { switchChain } from '@wagmi/core'
 import { ChevronDownIcon } from 'lucide-react'
 import { chainConfig } from '@/shared/config/chains'
 import { cn } from '@/shared/lib/utils/cn'
-import { wagmiConfig } from '@/shared/lib/web3/wagmi'
 import { Button } from '@/shared/ui/shadcn/button'
 import {
   DropdownMenu,
@@ -14,17 +12,18 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/shared/ui/shadcn/dropdown-menu'
-import { useEvmStore } from '../store/evm-store'
+import { useWalletNetwork } from '../hooks/use-wallet-network'
+import { useWalletSwitchChain } from '../hooks/use-wallet-switch-chain'
 
 export const SwitchChain: FC<ComponentProps<'div'>> = ({ className, ...props }) => {
-  const chainId = useEvmStore((state) => state.chainId)
-  const connectorChainId = useEvmStore((state) => state.connectorChainId)
-  const isWrongNetwork = connectorChainId != null && connectorChainId !== chainId
+  const { chainId, isWrongNetwork } = useWalletNetwork()
+  const { switchChain, isPending } = useWalletSwitchChain()
 
   return (
     <div className={cn('inline-flex', className)} {...props}>
       <DropdownMenu>
         <DropdownMenuTrigger
+          disabled={isPending}
           render={<Button variant={isWrongNetwork ? 'destructive' : 'outline'} />}
         >
           <span>{isWrongNetwork ? 'Wrong network' : chainConfig.chains[chainId].name}</span>
@@ -36,7 +35,8 @@ export const SwitchChain: FC<ComponentProps<'div'>> = ({ className, ...props }) 
               <DropdownMenuRadioItem
                 key={supportedId}
                 value={String(supportedId)}
-                onClick={() => switchChain(wagmiConfig, { chainId: supportedId })}
+                disabled={isPending}
+                onClick={() => switchChain(supportedId)}
               >
                 {chainConfig.chains[supportedId].name}
               </DropdownMenuRadioItem>

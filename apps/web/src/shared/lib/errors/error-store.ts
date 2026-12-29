@@ -1,5 +1,5 @@
 import { createStore } from 'zustand/vanilla'
-import { convertMaybeEvmError } from '../web3/wagmi'
+import { normalizeEvmError } from './normalize-evm-error'
 
 type ErrorStoreState = {
   lastError: Error | null
@@ -10,6 +10,6 @@ export const errorStore = createStore<ErrorStoreState>()((set) => ({
   lastError: null,
   setLastError: (error) =>
     set({
-      lastError: error == null ? null : convertMaybeEvmError(error),
+      lastError: error == null ? null : normalizeEvmError(error),
     }),
 }))

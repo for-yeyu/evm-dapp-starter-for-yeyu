@@ -1,15 +1,9 @@
-import { BaseError as WagmiBaseError } from '@wagmi/core'
-import {
-  createClient,
-  BaseError as ViemBaseError,
-  UserRejectedRequestError as ViemUserRejectedRequestError,
-} from 'viem'
+import { createClient } from 'viem'
 import { sepolia } from 'viem/chains'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { appConfig } from '@/shared/config/app'
 import { chainConfig } from '@/shared/config/chains'
-import { UnknownEvmError, UserRejectedRequestError } from '../../errors/evm'
-import { convertMaybeEvmError, createChainTransport, wagmiConfig } from '../wagmi'
+import { createChainTransport, wagmiConfig } from '../wagmi'
 
 describe('wagmiConfig', () => {
   it('enables SSR mode and builds fallback transports from static chainConfig.rpcUrls', () => {
@@ -73,40 +67,5 @@ describe('wagmiConfig browser connectors', () => {
       appName: appConfig.appName,
       projectId: appConfig.walletConnectProjectId,
     })
-  })
-})
-
-describe('convertMaybeEvmError', () => {
-  it('converts Wagmi errors to UnknownEvmError', () => {
-    const error = new WagmiBaseError('wagmi failure')
-    const result = convertMaybeEvmError(error)
-
-    expect(result).toBeInstanceOf(UnknownEvmError)
-    expect(result.message).toBe('wagmi failure')
-    expect(result.cause).toBe(error)
-  })
-
-  it('converts user rejection errors to UserRejectedRequestError', () => {
-    const error = new ViemUserRejectedRequestError(new Error('rejected'))
-    const result = convertMaybeEvmError(error)
-
-    expect(result).toBeInstanceOf(UserRejectedRequestError)
-    expect(result.message).toBe('User rejected request.')
-    expect(result.cause).toBe(error)
-  })
-
-  it('converts other Viem errors to UnknownEvmError', () => {
-    const error = new ViemBaseError('viem failure')
-    const result = convertMaybeEvmError(error)
-
-    expect(result).toBeInstanceOf(UnknownEvmError)
-    expect(result.message).toBe('viem failure')
-    expect(result.cause).toBe(error)
-  })
-
-  it('returns regular errors unchanged', () => {
-    const error = new Error('regular failure')
-
-    expect(convertMaybeEvmError(error)).toBe(error)
   })
 })

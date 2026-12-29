@@ -34,7 +34,7 @@ Common workspace commands (run from the repository root):
 | `vp run build`     | Build the Web production bundle with root `.env.production`                |
 | `vp run api:start` | Start the API from TypeScript source with root `.env.production`           |
 | `vp run check`     | Run formatting, Oxlint, and type-aware TypeScript checks across workspaces |
-| `vp run test`      | Run all colocated Vitest unit test suites                                  |
+| `vp run test`      | Run all colocated Vitest suites with the root `.env.development` file      |
 | `vp run knip`      | Detect unused files, dependencies, and exports                             |
 
 ## Environment configuration
@@ -58,6 +58,10 @@ Environment rules:
 ## Web architecture
 
 `apps/web/src` enforces unidirectional dependencies: `app -> widgets -> domains -> shared`.
+
+Root [Oxlint overrides](vite.config.ts) restrict static imports across these layers and between
+applications. Domain components use hooks for HTTP and wallet actions. RainbowKit presentation
+hooks and pure viem utilities can be used in wallet components.
 
 | Directory                                     | Responsibility                                                                                                                                                                                                  |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

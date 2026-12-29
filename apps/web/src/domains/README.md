@@ -31,6 +31,10 @@ and must not inline monolithic page logic in `<domain>-page.tsx`.
 4. **Client state**: Use Zustand (`store/`) when distant components share client state; do not introduce React Context for domain state.
 5. **Query keys and errors**: Prefix React Query keys with the domain and resource (for example `['swap', 'quote', { chainId, account }]`). Let `QueryCache` and `MutationCache` report errors to `errorStore` without local `try`/`catch` masking; if a form renders inline feedback for a `BaseError`, set `error.handled = true` synchronously in `onError`.
 
+Wallet hooks subscribe directly to wagmi. `useWalletNetwork` compares the configured active chain
+with the connector's actual chain so the user can switch back from an unsupported network.
+Keep independent application preferences in Zustand and let wagmi own wallet connection state.
+
 Cross-domain rules:
 
 - Keep code inside its owning domain until at least two domains genuinely need a domain-agnostic primitive (promote to [src/shared](../shared/README.md) only then).

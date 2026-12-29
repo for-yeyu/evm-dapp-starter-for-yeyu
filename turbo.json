@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "globalDependencies": ["vite.config.ts"],
   "tasks": {
     "dev": {
       "passThroughEnv": [
@@ -21,7 +22,6 @@
         "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",
         "NEXT_PUBLIC_API_BASE_URL"
       ],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "start": {
@@ -46,7 +46,7 @@
       "outputs": []
     },
     "format": {
-      "outputs": []
+      "cache": false
     },
     "format:check": {
       "outputs": []
@@ -56,10 +56,13 @@
       "outputs": []
     },
     "check:fix": {
-      "outputs": []
+      "cache": false
+    },
+    "transit": {
+      "dependsOn": ["^transit"]
     },
     "test": {
-      "dependsOn": ["^test"],
+      "dependsOn": ["^transit"],
       "env": [
         "NEXT_PUBLIC_ENVIRONMENT",
         "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",
@@ -68,8 +71,7 @@
         "API_SERVICE_NAME",
         "API_CORS_ORIGINS"
       ],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["coverage/**"]
+      "outputs": []
     },
     "test:watch": {
       "passThroughEnv": [
@@ -84,7 +86,7 @@
       "persistent": true
     },
     "test:coverage": {
-      "dependsOn": ["^test:coverage"],
+      "dependsOn": ["^transit"],
       "env": [
         "NEXT_PUBLIC_ENVIRONMENT",
         "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",
@@ -93,7 +95,6 @@
         "API_SERVICE_NAME",
         "API_CORS_ORIGINS"
       ],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["coverage/**"]
     },
     "doctor": {
