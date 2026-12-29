@@ -20,10 +20,11 @@ packages/config/src/
   shared/environment.ts  # Shared Environment union ('development' | 'production')
   schemas/
     environment.ts       # Shared Zod validator for NEXT_PUBLIC_ENVIRONMENT
-    web.ts               # Web environment schema and URL normalization
+    web.ts               # Web environment schema and URL validation
     api.ts               # API environment schema and CORS rules
   web/
     env.ts               # Picks NEXT_PUBLIC_* variables for Web
+    values.ts            # Shared WalletConnect ID rules and API URL normalization
     client.ts            # Browser-safe public config (must never import zod)
     server.ts            # Parses Web variables and maps them to webConfig
   api/

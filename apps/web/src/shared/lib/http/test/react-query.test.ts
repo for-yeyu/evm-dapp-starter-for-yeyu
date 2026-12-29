@@ -17,6 +17,17 @@ describe('queryClient', () => {
     })
   })
 
+  it('preserves cancellation without reporting a query error', async () => {
+    const error = new DOMException('Aborted', 'AbortError')
+    const request = queryClient.query({
+      queryKey: ['test', 'aborted'],
+      queryFn: () => Promise.reject(error),
+    })
+
+    await expect(request).rejects.toBe(error)
+    expect(errorStore.getState().lastError).toBeNull()
+  })
+
   it('stores errors from failed queries and preserves their rejection', async () => {
     const error = new Error('query failed')
 

@@ -37,6 +37,12 @@ Common workspace commands (run from the repository root):
 | `vp run test`      | Run all colocated Vitest suites with the root `.env.development` file      |
 | `vp run knip`      | Detect unused files, dependencies, and exports                             |
 
+## Shared workspace settings
+
+- Manage shared dependency versions in the [pnpm catalog](pnpm-workspace.yaml). Use `catalog:` in each consuming manifest.
+- All workspaces inherit [base TypeScript options](tsconfig.base.json). API and Config also inherit the [Node.js options](tsconfig.node.json). Keep Next.js settings in Web.
+- [Vitest defaults](vitest.shared.ts) define test discovery, setup, and coverage reporting. Each workspace configures its own coverage paths and plugins.
+
 ## Environment configuration
 
 | Variable                                | Required by | Purpose                                                                         |

@@ -210,9 +210,15 @@ settings:
 
 catalogs:
   default:
+    '@types/node':
+      specifier: ^24.19.5
+      version: 24.19.5
     '@vitest/coverage-v8':
       specifier: 5.1.2
       version: 5.1.2
+    typescript:
+      specifier: ^7.1.2
+      version: 7.1.2
     vite:
       specifier: npm:@voidzero-dev/vite-plus-core@8.4.5000
       version: 8.4.5000
@@ -222,6 +228,9 @@ catalogs:
     vitest:
       specifier: 5.1.2
       version: 5.1.2
+    zod:
+      specifier: ^4.6.7
+      version: 4.6.7
 
 importers:
 
@@ -237,7 +246,7 @@ importers:
         specifier: ^2.38.2
         version: 2.38.2
       '@types/node':
-        specifier: ^24.19.5
+        specifier: 'catalog:'
         version: 24.19.5
       '@vitest/coverage-v8':
         specifier: 'catalog:'
@@ -258,7 +267,7 @@ importers:
         specifier: ^2.5.6
         version: 2.11.17
       typescript:
-        specifier: ^7.1.2
+        specifier: 'catalog:'
         version: 7.1.2
       vite:
         specifier: 'catalog:'
@@ -288,14 +297,14 @@ importers:
         specifier: ^10.4.0
         version: 10.4.0
       zod:
-        specifier: ^4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       pino-pretty:
         specifier: ^13.2.0
         version: 13.2.0
       typescript:
-        specifier: ^7.1.2
+        specifier: 'catalog:'
         version: 7.1.2
 
   apps/web:
@@ -377,7 +386,7 @@ importers:
         version: 5.1.1(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
       '@types/node':
-        specifier: ^24.19.5
+        specifier: 'catalog:'
         version: 24.19.5
       '@types/react':
         specifier: ^19.3.4
@@ -389,13 +398,13 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0
       typescript:
-        specifier: ^7.1.2
+        specifier: 'catalog:'
         version: 7.1.2
 
   packages/config:
     dependencies:
       zod:
-        specifier: ^4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
 
 packages:

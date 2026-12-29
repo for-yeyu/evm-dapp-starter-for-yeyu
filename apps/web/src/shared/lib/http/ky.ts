@@ -1,10 +1,11 @@
 import type { Options } from 'ky'
 import ky, { HTTPError, TimeoutError as KyTimeoutError } from 'ky'
 import { apiConfig } from '@/shared/config/api'
-import { ApiRequestError, HttpRequestError, TimeoutError } from '../errors/request'
+import { ApiRequestError, HttpRequestError, isRequestAbort, TimeoutError } from '../errors/request'
 
-export type HttpRequestParams = Options & {
-  url?: string
+export type HttpRequestParams<T = unknown> = Options & {
+  url: string | URL
+  parseResponse?: (response: Response) => Promise<T>
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -24,30 +25,64 @@ function parseApiErrorPayload(json: unknown) {
  * @public
  */
 // react-doctor-disable-next-line deslop/unused-export, react-doctor/unused-export -- template api
-export async function httpRequest<T = unknown>(params: HttpRequestParams): Promise<T> {
+export async function httpRequest<T = unknown>(
+  params: HttpRequestParams<T>,
+): Promise<T | undefined> {
+  const { url, parseResponse, ...options } = params
+  let requestId: string | null = null
+
   try {
-    const { url, ...rest } = params
-    const response = await ky(url ?? '', { retry: 0, timeout: 30_000, ...rest })
-    return await response.json()
+    const response = await ky<T>(url, { retry: 0, timeout: 30_000, ...options })
+    options.signal?.throwIfAborted()
+    requestId = response.headers.get('x-request-id')
+    if (
+      response.status === 204 ||
+      response.status === 205 ||
+      options.method?.toUpperCase() === 'HEAD'
+    ) {
+      return undefined
+    }
+
+    const result = await (parseResponse ? parseResponse(response) : response.json<T>())
+    options.signal?.throwIfAborted()
+    return result
   } catch (error) {
+    options.signal?.throwIfAborted()
+    if (isRequestAbort(error)) {
+      throw error
+    }
     if (error instanceof KyTimeoutError) {
       throw new TimeoutError(undefined, { cause: error })
     }
     if (error instanceof Error) {
-      const status = error instanceof HTTPError ? error.response.status : undefined
-      const json = error instanceof HTTPError ? error.data : undefined
-      throw new HttpRequestError(undefined, { data: { status, json }, cause: error })
+      const data =
+        error instanceof HTTPError
+          ? {
+              status: error.response.status,
+              requestId: error.response.headers.get('x-request-id'),
+              json: error.data,
+            }
+          : { requestId }
+      throw new HttpRequestError(undefined, { data, cause: error })
     }
     throw error
   }
 }
 
-export async function apiRequest<T = unknown>(params: HttpRequestParams): Promise<T> {
-  try {
-    const defaultPrefix =
-      params.baseUrl === undefined && apiConfig.apiBaseUrl ? `${apiConfig.apiBaseUrl}/api` : '/api'
+function getApiPrefix(baseUrl: Options['baseUrl']) {
+  const { apiBaseUrl } = apiConfig
+  if (baseUrl !== undefined || apiBaseUrl === undefined) {
+    return '/api'
+  }
+  return new URL(apiBaseUrl).pathname.endsWith('/api') ? apiBaseUrl : `${apiBaseUrl}/api`
+}
 
-    return await httpRequest<T>({ prefix: defaultPrefix, ...params })
+export async function apiRequest<T = unknown>(
+  params: Omit<HttpRequestParams<T>, 'url' | 'prefix'> & { url?: string },
+): Promise<T | undefined> {
+  const { url = '', ...options } = params
+  try {
+    return await httpRequest<T>({ ...options, url, prefix: getApiPrefix(options.baseUrl) })
   } catch (error) {
     if (error instanceof HttpRequestError && error.status != null) {
       const payload = parseApiErrorPayload(error.json)
@@ -55,6 +90,7 @@ export async function apiRequest<T = unknown>(params: HttpRequestParams): Promis
         throw new ApiRequestError(payload.message, {
           data: {
             status: error.status,
+            requestId: error.requestId,
             code: payload.code,
             details: payload.details,
           },

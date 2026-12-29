@@ -44,7 +44,8 @@ Cross-domain rules:
 
 Domain `api/*` modules must use transport helpers from [shared/lib/http/ky.ts](../shared/lib/http/ky.ts):
 
-| Helper        | When to use         | Behavior                                                                                                                                                                     |
-| ------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apiRequest`  | `/api/**` endpoints | Prepends `${apiConfig.apiBaseUrl}/api` when `NEXT_PUBLIC_API_BASE_URL` is configured, or same-origin `/api` when omitted. Maps structured error bodies to `ApiRequestError`. |
-| `httpRequest` | External HTTP APIs  | Sends the supplied full URL and `ky` options without `/api` prefixing. Maps timeouts and HTTP failures to `TimeoutError` and `HttpRequestError`.                             |
+- `apiRequest` accepts paths such as `health`. With no configured API base URL it targets same-origin `/api`. A configured base URL can include the final `/api` segment. The helper appends it only when missing. An explicit ky `baseUrl` selects that origin's `/api` instead.
+- `httpRequest` sends the supplied external URL without adding an API prefix.
+
+See [response handling](../shared/lib/README.md#http-and-unified-error-contract) for empty responses,
+custom readers, cancellation and request IDs.

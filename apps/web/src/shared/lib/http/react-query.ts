@@ -1,8 +1,13 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { stringify } from 'viem'
 import { errorStore } from '../errors/error-store'
+import { isRequestAbort } from '../errors/request'
 
 function reportRequestError(error: unknown) {
+  if (isRequestAbort(error)) {
+    return
+  }
+
   errorStore.getState().setLastError(error instanceof Error ? error : new Error(String(error)))
 }
 

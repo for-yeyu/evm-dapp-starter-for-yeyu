@@ -1,31 +1,33 @@
-import type { Environment } from '../shared/environment.ts'
+import { environmentValues } from '../shared/environment.ts'
 import { readWebEnv } from './env.ts'
+import {
+  normalizeApiBaseUrl,
+  walletConnectProjectIdMessage,
+  walletConnectProjectIdPattern,
+} from './values.ts'
 
 export type { Environment } from '../shared/environment.ts'
 
-const resolveEnvironment = (value: string | undefined): Environment => {
+const resolveEnvironment = (value: string | undefined) => {
   const trimmed = value?.trim()
-  if (trimmed === 'development' || trimmed === 'production') {
-    return trimmed
+  const environment = environmentValues.find((name) => name === trimmed)
+  if (environment !== undefined) {
+    return environment
   }
 
+  const expected = environmentValues.join(' or ')
   throw new Error(
-    `Invalid NEXT_PUBLIC_ENVIRONMENT: expected "development" or "production", received ${JSON.stringify(value)}`,
+    `Invalid NEXT_PUBLIC_ENVIRONMENT: expected ${expected}, received ${JSON.stringify(value)}`,
   )
 }
 
 const resolveWalletConnectProjectId = (value: string | undefined): string => {
   const trimmed = value?.trim()
-  if (trimmed && /^[0-9a-f]{32}$/i.test(trimmed)) {
+  if (trimmed && walletConnectProjectIdPattern.test(trimmed)) {
     return trimmed
   }
 
-  throw new Error('NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID must be a 32-char hex id')
-}
-
-const normalizeOptionalUrl = (value: string | undefined) => {
-  const trimmed = value?.trim().replace(/\/+$/, '')
-  return trimmed ? trimmed : undefined
+  throw new Error(walletConnectProjectIdMessage)
 }
 
 const webEnv = readWebEnv()
@@ -36,5 +38,5 @@ export const webConfig = {
   walletConnectProjectId: resolveWalletConnectProjectId(
     webEnv.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID,
   ),
-  apiBaseUrl: normalizeOptionalUrl(webEnv.NEXT_PUBLIC_API_BASE_URL),
+  apiBaseUrl: normalizeApiBaseUrl(webEnv.NEXT_PUBLIC_API_BASE_URL),
 }

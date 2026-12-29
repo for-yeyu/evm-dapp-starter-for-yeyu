@@ -1,7 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "globalDependencies": ["vite.config.ts"],
+  "globalDependencies": ["vite.config.ts", "tsconfig.base.json", "tsconfig.node.json"],
   "tasks": {
     "dev": {
       "passThroughEnv": [
@@ -63,6 +63,7 @@
     },
     "test": {
       "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.shared.ts"],
       "env": [
         "NEXT_PUBLIC_ENVIRONMENT",
         "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",
@@ -87,6 +88,7 @@
     },
     "test:coverage": {
       "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.shared.ts"],
       "env": [
         "NEXT_PUBLIC_ENVIRONMENT",
         "NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID",

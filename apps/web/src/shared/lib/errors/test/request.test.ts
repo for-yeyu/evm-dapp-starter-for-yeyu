@@ -16,17 +16,19 @@ describe('HttpRequestError', () => {
 
     expect(error.message).toBe('HTTP request failed.')
     expect(error.status).toBeNull()
+    expect(error.requestId).toBeNull()
     expect(error.json).toBeUndefined()
   })
 
   it('includes status and JSON response data', () => {
     const json = { message: 'Bad request' }
     const error = new HttpRequestError(undefined, {
-      data: { status: 400, json },
+      data: { status: 400, json, requestId: 'http-123' },
     })
 
     expect(error.message).toBe('HTTP request failed with status 400.')
     expect(error.status).toBe(400)
+    expect(error.requestId).toBe('http-123')
     expect(error.json).toEqual(json)
   })
 })
@@ -36,6 +38,7 @@ describe('ApiRequestError', () => {
     const error = new ApiRequestError(undefined, {
       data: {
         status: 422,
+        requestId: 'api-123',
         code: 'VALIDATION_ERROR',
         details: { field: 'name' },
       },
@@ -43,6 +46,7 @@ describe('ApiRequestError', () => {
 
     expect(error.message).toBe('API request failed.')
     expect(error.status).toBe(422)
+    expect(error.requestId).toBe('api-123')
     expect(error.code).toBe('VALIDATION_ERROR')
     expect(error.details).toEqual({ field: 'name' })
   })

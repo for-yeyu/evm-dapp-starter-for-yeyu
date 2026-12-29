@@ -34,15 +34,38 @@ describe('httpRequest', () => {
     })
   })
 
+  it('supports non-JSON response readers', async () => {
+    fetchMock.mockResolvedValue(new Response('hello'))
+    const request = httpRequest({
+      ...externalRequestParams,
+      parseResponse: (response) => response.text(),
+    })
+
+    await expect(request).resolves.toBe('hello')
+  })
+
+  it('preserves the abort reason for a cancelled request', async () => {
+    const controller = new AbortController()
+    const reason = new Error('cancelled by caller')
+    controller.abort(reason)
+    const request = httpRequest({ ...externalRequestParams, signal: controller.signal })
+
+    await expect(request).rejects.toBe(reason)
+  })
+
   it('preserves pre-parsed error data after ky consumes the response body', async () => {
     const payload = { detail: 'Service unavailable' }
-    const response = Response.json(payload, { status: 503 })
+    const response = Response.json(payload, {
+      status: 503,
+      headers: { 'x-request-id': 'service-123' },
+    })
     fetchMock.mockResolvedValue(response)
     const request = httpRequest(externalRequestParams)
 
     await expect(request).rejects.toMatchObject({
       name: 'HttpRequestError',
       status: 503,
+      requestId: 'service-123',
       json: payload,
       cause: expect.any(HTTPError),
     })
@@ -79,6 +102,26 @@ describe('httpRequest', () => {
 })
 
 describe('apiRequest', () => {
+  it.each([
+    ['DELETE', 204],
+    ['POST', 205],
+    ['HEAD', 200],
+  ] as const)('skips body decoding for %s with status %i', async (method, status) => {
+    fetchMock.mockResolvedValue(new Response(null, { status }))
+    const parseResponse = vi.fn(async (response: Response) => response.text())
+    const request = apiRequest({ ...apiRequestParams, method, parseResponse })
+
+    await expect(request).resolves.toBeUndefined()
+    expect(parseResponse).not.toHaveBeenCalled()
+  })
+
+  it('preserves AbortError without wrapping it as a transport failure', async () => {
+    const error = new DOMException('Aborted', 'AbortError')
+    fetchMock.mockRejectedValue(error)
+
+    await expect(apiRequest(apiRequestParams)).rejects.toBe(error)
+  })
+
   it('requests the API root when no URL is provided', async () => {
     fetchMock.mockResolvedValue(Response.json({ ok: true }))
 
@@ -112,6 +155,18 @@ describe('apiRequest', () => {
     })
   })
 
+  it('keeps an existing /api suffix on the configured base URL', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'https://api.example.test/v1/api/')
+    fetchMock.mockResolvedValue(Response.json({ status: 'ok' }))
+    const { apiRequest: configuredApiRequest } = await import('../ky')
+
+    await configuredApiRequest({ url: 'health', fetch: fetchMock })
+    expect(fetchMock.mock.calls[0][0]).toMatchObject({
+      url: 'https://api.example.test/v1/api/health',
+    })
+  })
+
   it('converts API error responses with details to ApiRequestError', async () => {
     const details = [{ path: 'address', message: 'Invalid EVM address' }]
     const payload = {
@@ -122,13 +177,16 @@ describe('apiRequest', () => {
         details,
       },
     }
-    fetchMock.mockResolvedValue(Response.json(payload, { status: 400 }))
+    fetchMock.mockResolvedValue(
+      Response.json(payload, { status: 400, headers: { 'x-request-id': 'api-123' } }),
+    )
     const request = apiRequest(apiRequestParams)
 
     await expect(request).rejects.toMatchObject({
       name: 'ApiRequestError',
       message: 'Invalid request',
       status: 400,
+      requestId: 'api-123',
       code: 'VALIDATION_ERROR',
       details,
       cause: expect.any(HttpRequestError),
@@ -151,6 +209,7 @@ describe('apiRequest', () => {
       name: 'ApiRequestError',
       message: 'Not found',
       status: 404,
+      requestId: null,
       code: 'NOT_FOUND',
       details: null,
       cause: expect.any(HttpRequestError),
@@ -226,12 +285,15 @@ describe('apiRequest', () => {
 
   it('converts successful response decoding errors to HttpRequestError', async () => {
     fetchMock.mockResolvedValue(
-      new Response('{invalid', { headers: { 'content-type': 'application/json' } }),
+      new Response('{invalid', {
+        headers: { 'content-type': 'application/json', 'x-request-id': 'invalid-json' },
+      }),
     )
 
     await expect(apiRequest(apiRequestParams)).rejects.toMatchObject({
       name: 'HttpRequestError',
       status: null,
+      requestId: 'invalid-json',
       cause: expect.any(SyntaxError),
     })
   })

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "lib": ["esnext"],
+    "module": "nodenext",
+    "types": ["node", "vite-plus/test/globals"],
+    "verbatimModuleSyntax": true
+  }
+}

@@ -15,6 +15,16 @@ utility modules wired into the application provider composition and domain modul
 
 ## HTTP and unified error contract
 
+`httpRequest` requires a URL. `apiRequest` accepts a path relative to the API prefix and
+targets the API root when the path is omitted. Both helpers decode JSON by default.
+For other formats, supply a reader such as `parseResponse: (response) => response.text()`.
+HEAD requests and HTTP 204 or 205 responses skip decoding and return `undefined`.
+Use a mutation for operations with no response data. Query functions must return defined data.
+
+Pass the query's `signal` through to the request. Cancellation preserves the abort reason,
+and React Query skips global error reporting for `AbortError`. Both `HttpRequestError` and
+`ApiRequestError` expose the response's `x-request-id` as `requestId` when available.
+
 Both [withResponse](http/next.ts) and the [Hono API](../../../../api/README.md#error-responses)
 emit the same error JSON envelope, which `apiRequest` parses into `ApiRequestError`:
 
