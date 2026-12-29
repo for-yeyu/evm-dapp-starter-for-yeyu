@@ -1,61 +1,38 @@
 ---
 name: lib-infrastructure-conventions
-description: Use when modifying apps/web/src/shared/lib infrastructure modules, HTTP/error/runtime/wagmi wiring, utility helpers, response serialization, or shared ABI assets.
+description: Use when modifying shared Web transports, error handling, runtime listeners, wagmi initialization, utilities or cross-domain ABIs.
 ---
 
-# Lib Infrastructure Conventions
+# Shared Web infrastructure
 
-## Scope
+Paths below start at `apps/web/src/shared/lib`. Change `http/`, `errors/`, `runtime/` or
+`web3/` only for explicit shared requirements. Add general helpers in `utils/` and shared
+ABIs in `abis/` when multiple domains need them. Leave shadcn support code in `utils/cn.ts` intact.
 
-Applies to `apps/web/src/shared/lib/**`.
+## HTTP contracts
 
-## Key Directories
+- Keep `http/ky.ts` responsible for URL resolution, decoding and transport errors.
+  Retain the `@public` tag and specific React Doctor directive on `httpRequest`.
+- The API prefix defaults to `/api`. Honor an existing terminal `/api` in the configured
+  base URL. An explicit ky `baseUrl` selects the API origin for that request.
+- HEAD, 204 and 205 responses return `undefined` without decoding. Preserve parse
+  failures for malformed JSON. Keep cancellation reasons intact and distinguish timeouts.
+- Preserve HTTP status, ky error data and the `x-request-id` value on request errors.
+  Map structured API failures to `ApiRequestError` with the original cause.
+- Next.js `http/next.ts` and Hono share the error shape
+  `{ success: false, error: { code, message, details? } }`.
+  Extend `BaseError` for shared Web errors. Use `needFix: false` only for safe public
+  names and messages. Expose only `publicData` as details. Keep `data` and `cause`
+  for diagnostics. Redact unexpected failures as HTTP 500 `INTERNAL_SERVER_ERROR`.
 
-- `abis/`: cross-domain contract ABI assets (domain-specific ABIs belong in `src/domains/<domain>/abis/`).
-- `errors/`: `BaseError` hierarchy, `errorStore`, HTTP request errors, and EVM errors.
-- `http/`: `apiRequest` / `httpRequest` (`ky.ts`), `withResponse` (`next.ts`), and shared `queryClient` (`react-query.ts`).
-- `runtime/`: browser error listener initialization (`init-error-store.ts`).
-- `utils/`: pure utility helpers (`formatter/*`) and `cn.ts`.
-- `web3/`: shared `wagmiConfig` and `convertMaybeEvmError` (`wagmi.ts`).
+## Runtime and Web3
 
-## Hard Modification Policy
-
-By default, feature work should only add shared helpers under `apps/web/src/shared/lib/utils/**` or shared ABIs under `apps/web/src/shared/lib/abis/**` (prefer domain-local `utils/` and `abis/` first when used by a single domain).
-
-Do not modify `apps/web/src/shared/lib/utils/cn.ts`; treat it as shadcn support code.
-
-For `errors/**`, `http/**`, `runtime/**`, and `web3/**`:
-
-- Treat as foundational infrastructure.
-- Change only for explicit cross-domain requirements.
-- Never import from `apps/web/src/domains/**`.
-
-## Usage Rules
-
-1. HTTP API transport uses `@/shared/lib/http/ky`; chain RPC and signing use wagmi/viem, not ky.
-2. Next.js route handlers under `src/app/api/**` use `withResponse` from `@/shared/lib/http/next`.
-3. Shared errors extend `BaseError` from `@/shared/lib/errors/base`.
-4. Stores use Zustand (`zustand/vanilla` or `zustand`) rather than React Context.
-5. Import from concrete files; do not add `index.ts` barrel exports.
-
-## Error Behavior
-
-1. Feature code must not add local `try`/`catch` blocks to hide failures. The `fallback`
-   rule applies only to RPC fallback transports in static chain configuration.
-2. Expected business failures use the `BaseError` hierarchy (`needFix: false` only for client-safe names/messages, `publicData` for client-safe details).
-3. `withResponse` emits the unified `{ success: false, error: { code, message, details? } }` envelope, redacting unexpected or `needFix: true` failures as `INTERNAL_SERVER_ERROR` (HTTP 500) and logging diagnostics server-side.
-4. Retain `httpRequest` with its `@public` JSDoc tag and rule-specific React Doctor directive in `ky.ts`.
-5. Both `QueryCache` and `MutationCache` forward failures to `errorStore`. Do not add duplicate hook-level toasts.
-
-## Review Checklist
-
-- `apps/web/src/shared/lib/**` contains zero imports from `apps/web/src/domains/**`.
-- `apps/web/src/shared/lib/utils/cn.ts` is unchanged.
-- Transport, error, and response contracts remain intact.
-- Non-trivial logic changes include colocated tests in nested `test/` directories.
-- No barrel exports were added.
-
-## References
-
-- `apps/web/src/shared/lib/README.md`
-- `apps/web/src/domains/README.md`
+- `http/react-query.ts` configures the shared query client. Preserve bigint-aware query
+  keys and global error forwarding from both caches. Ignore `AbortError` in the caches.
+- `runtime/init-error-store.ts` registers browser listeners only on the client.
+  Keep registration and cleanup safe for multiple mounts.
+- `errors/error-store.ts` uses `errors/normalize-evm-error.ts` to recognize nested
+  user rejections and retain causes. Keep the error path independent of wallet startup.
+- `web3/wagmi.ts` owns the SSR-enabled config, browser-only RainbowKit connectors
+  and chain transport factory. Use HTTP for a single RPC URL and viem fallback for
+  multiple configured URLs.

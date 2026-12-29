@@ -86,4 +86,4 @@ hooks and pure viem utilities can be used in wallet components.
 - **Unified error contract**: Both Hono and Next.js `withResponse` return `{ success: false, error: { code, message, details? } }`, which `apiRequest` maps to `ApiRequestError`. Do not add local `try`/`catch` masking in feature code.
 - **Colocated testing**: Place Vitest tests in `test/<name>.test.ts` beside pure functions, configs, stores, HTTP helpers, and API handlers (running in Node without browser rendering).
 - **Automated gates**: [Lefthook](lefthook.yml) and [Commitlint](commitlint.config.cjs) guard local commits; GitHub Actions runs [CI](.github/workflows/ci.yml) and [React Doctor](.github/workflows/react-doctor.yml) on pull requests and `main`.
-- **Agent rules**: AI coding agents must follow [AGENTS.md](AGENTS.md) and `.agents/skills/*`.
+- **Agent rules**: [AGENTS.md](AGENTS.md) contains the project rules and maps tasks to six [specialized skills](.agents/skills). Load only the skills relevant to the change. Next.js manages its own ignored local copy in `apps/web`.

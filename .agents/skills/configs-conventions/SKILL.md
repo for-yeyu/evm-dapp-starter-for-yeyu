@@ -1,57 +1,42 @@
 ---
 name: configs-conventions
-description: Use when adding or updating runtime configuration in apps/web/src/shared/config or environment schemas in packages/config.
+description: Use when changing typed configuration, environment variables, Turbo environment forwarding, chain definitions or RPC endpoints.
 ---
 
-# Configs Conventions
+# Configuration
 
-## Scope
+## Runtime entries
 
-Applies to `apps/web/src/shared/config/**` and workspace env validation in `packages/config/**`.
+- `@repo/config/web/client` supplies browser-safe values to `apps/web/src/shared/config/`.
+  Keep Zod, server schemas and private values out of its import graph.
+- `@repo/config/web/server` runs Web validation through `apps/web/next.config.ts`.
+  Keep the startup import. Create a Web-only `shared/config/server.ts` with
+  `import 'server-only'` only when a server feature actually needs a secret.
+- `@repo/config/api/server` validates Hono settings. Read them in API code through
+  `apps/api/src/config/app.ts`. Production CORS requires explicit HTTP(S) origins.
+  A single wildcard is allowed in development only.
 
-## Structure Rules
+## Adding a setting
 
-```text
-packages/config/src/
-  env.ts                 # raw process.env reader
-  shared/environment.ts  # environment names and Environment type
-  web/client.ts          # browser-safe public values (no Zod imports)
-  web/server.ts          # Zod validation imported by apps/web/next.config.ts
-  api/server.ts          # Zod validation imported by apps/api/src/server.ts
+1. Decide whether the value varies by deployment. Keep static chain definitions, contract
+   addresses, UI constants and RPC lists in typed code.
+2. Add static property access in `packages/config/src/env.ts`. Select only the needed keys
+   in `web/env.ts` or `api/env.ts` within that package. Public `NEXT_PUBLIC_*` values
+   are embedded in Web builds. Keep secrets out of public fields and tracked files.
+3. Validate in `schemas/web.ts` or `schemas/api.ts` and map the result in the matching
+   `server.ts`. For browser values, update `web/client.ts` too. Share lightweight
+   normalization in `web/values.ts` and environment names in `shared/environment.ts`.
+4. Update the applicable root environment files and Turbo task variables. Use `env` for
+   values affecting cached outputs and `passThroughEnv` for uncached runtime settings.
+   Account for workspace overrides in `apps/web/turbo.json` and `apps/api/turbo.json`.
+5. Expose the value through a focused application config module. Keep app identity
+   and wallet metadata in `shared/config/app.ts`.
 
-apps/web/src/shared/config/
-  app.ts                 # public app identity and WalletConnect project ID
-  environment.ts         # public environment value and Environment type
-  chains.ts              # supported EVM chains by environment
-```
+## Chains and workspace settings
 
-## Hard Rules
-
-1. `packages/config/src/env.ts` is the **only** source file in the repository permitted to read `process.env` (enforced by oxlint `no-restricted-properties`). Never read `process.env.*` directly in `apps/web`, `apps/api`, or other `packages/config` modules.
-2. Root `.env*` files (`.env.development`, `.env.production`, and optional `*.local` overrides) are injected at the monorepo root via `dotenvx` and forwarded by `turbo.json` (`passThroughEnv` / `env`). Never add `.env*` files or symlinks inside `apps/*`.
-3. Zod schemas execute only in server entries (`packages/config/src/web/server.ts` and `packages/config/src/api/server.ts`); `zod` must never be reachable from browser-side imports.
-4. `apps/web/next.config.ts` imports `'@repo/config/web/server'` to validate Web env vars at startup/build.
-5. Browser-safe runtime modules under `apps/web/src/shared/config/**` read from `'@repo/config/web/client'` and narrow values with TypeScript types; Hono modules import from `apps/api/src/config/app.ts` (`'@repo/config/api/server'`).
-6. Keep app identity and wallet provider metadata together in `app.ts`; split other runtime config by concern (such as `chains.ts`).
-7. Do not add an empty `server.ts` in `apps/web/src/shared/config`; create one with `import 'server-only'` only if Next.js server code genuinely requires a Web-only secret.
-8. `apps/web/src/shared/config/**` must never import from `apps/web/src/domains/**`.
-
-## Workflow
-
-1. Add new env keys to `packages/config/src/env.ts` (the single `process.env` reader), root `.env.development` / `.env.production`, and `turbo.json` (`passThroughEnv` / `env`).
-2. Select and validate the new fields in `packages/config/src/web/{env,server,client}.ts` (or `packages/config/src/api/{env,server}.ts` for Hono).
-3. Expose typed Web config values in the matching module under `apps/web/src/shared/config/` (or `apps/api/src/config/app.ts` for Hono).
-4. Add or update unit tests in `apps/web/src/shared/config/test/<name>.test.ts`.
-5. Import concrete config modules such as `@/shared/config/app` or `@/shared/config/chains`.
-
-## Review Checklist
-
-- `zod` is not reachable from `@repo/config/web/client` or `apps/web/src/shared/config/**`.
-- `apps/web/next.config.ts` imports `'@repo/config/web/server'`.
-- Config modules stay domain-agnostic and do not import from `src/domains`.
-- Colocated tests in `test/*.test.ts` cover added config modules.
-
-## References
-
-- `apps/web/src/shared/config/README.md`
-- `packages/config/README.md`
+- In `apps/web/src/shared/config/chains.ts`, update `ChainId`, supported IDs by
+  environment, chain metadata and a nonempty RPC URL list together. The first supported
+  chain is the initial network. Transport construction lives in `shared/lib/web3/wagmi.ts`.
+- Keep shared dependency versions in the pnpm catalog and use `workspace:*` for local
+  `@repo` packages. Keep common compiler settings in `tsconfig.base.json`, Node settings
+  in `tsconfig.node.json` and framework options in the consuming workspace.

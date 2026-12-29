@@ -1,70 +1,40 @@
 ---
 name: hono-api-conventions
-description: Use when creating, updating, or reviewing Hono backend code in apps/api/src, including app.ts middleware assembly, server.ts lifecycle, feature modules under apps/api/src/modules, request validation with zValidator, AppError handling, and structured request logging.
+description: Use when changing Hono feature modules, validation, middleware, request logging or server lifecycle in apps/api.
 ---
 
-# Hono API Conventions
+# Hono API
 
-## Scope
+Paths below start at `apps/api/src`.
 
-Applies to `apps/api/src/**` and API environment rules in `packages/config/src/api/**`.
+## Application and listener
 
-## Directory Layout
+- `server.ts` owns the Node listener and SIGINT/SIGTERM shutdown. Mark readiness
+  unavailable before closing the listener. Keep liveness and readiness responses uncached.
+- `app.ts` assembles `Hono<AppEnv>` under `/api`. Keep it importable without starting a
+  server. Register error and not-found handlers, then request logging, secure headers,
+  CORS and feature controllers. Keep the API prefix in one place.
+- The API runs TypeScript source directly. Use explicit `.ts` extensions on relative
+  imports and syntax compatible with Node type stripping.
 
-```text
-apps/api/src/
-  server.ts                # Node.js listener and SIGINT/SIGTERM graceful shutdown
-  app.ts                   # Hono<AppEnv> assembly, global middleware, controller mounting
-  config/
-    app.ts                 # Validated runtime config from @repo/config/api/server
-  lib/
-    logger/
-      logger.ts            # Pino logger (JSON in prod, pino-pretty in dev)
-    http/
-      request-context.ts   # AppEnv context variable types (logger, requestId)
-      request-logger.ts    # x-request-id + child logger + latency/status logging
-      error-code.ts        # Allowed public error codes
-      app-error.ts         # Expected client-facing error class
-      error-response.ts    # Global onError and notFound serializers
-      z-validator.ts       # Validation middleware converting schema issues to AppError
-  modules/<feature>/
-    <feature>.controller.ts
-    <feature>.service.ts
-    <feature>.schema.ts
-    <feature>.middleware.ts
-    test/
-      <feature>.controller.test.ts
-```
+## Feature modules
 
-## Responsibilities And Flow
+- In `modules/<feature>/`, define paths, status codes and JSON responses in
+  `<feature>.controller.ts`. Mount the controller in `app.ts` with `honoApp.route`.
+  Use the health module as a working example.
+- Define Zod schemas in `<feature>.schema.ts`. Validate `param`, `query` and `json`
+  with `zValidator` from `lib/http/z-validator.ts` and consume `context.req.valid(...)`.
+- Keep business decisions, external clients and persistence in `<feature>.service.ts`.
+  Pass plain inputs so services stay independent of Hono Context.
+  Put route-specific guards in `<feature>.middleware.ts` when needed.
 
-Keep request flow directional:
+## Errors and observability
 
-```text
-app.ts -> modules/<feature>/<feature>.controller.ts -> <feature>.schema.ts / <feature>.service.ts
-```
-
-1. `app.ts` owns global composition only: `onError`, `notFound`, `requestLogger`, `secureHeaders`, `cors`, and `honoApp.route('/<resource>', controller)`.
-2. `*.controller.ts` owns HTTP concerns only: route paths, `zValidator` middleware, calling services, HTTP status codes, and JSON response bodies.
-3. `*.service.ts` owns business rules, external client calls, and persistence logic without coupling to Hono `Context`.
-4. `*.schema.ts` defines Zod request validation schemas (`import { z } from 'zod'`).
-5. Create only the files a module actually needs; do not add `index.ts` barrel exports.
-
-## HTTP, Validation, And Error Rules
-
-1. Validate `param`, `query`, and `json` inputs with `zValidator` from `src/lib/http/z-validator.ts` and read parsed values with `context.req.valid(...)`.
-2. Throw `AppError` with a code from `src/lib/http/error-code.ts` for expected client-facing failures.
-3. Do not add local `try`/`catch` blocks or alternate success responses for ordinary control flow; let `handleError` redact unexpected failures to HTTP 500 `INTERNAL_SERVER_ERROR`. RPC fallback configuration is limited to the Web chain transport layer.
-4. Use `context.get('logger')` for request-scoped logging so entries carry `requestId`.
-5. Preserve the `x-request-id` response header and unified error envelope `{ success: false, error: { code, message, details? } }`.
-
-## Testing
-
-1. Place tests in `test/<name>.test.ts` beside the source file and import from `vite-plus/test`.
-2. Exercise public route contracts with `honoApp.request(...)` without opening a TCP port.
-3. Assert HTTP status, JSON body shape, validation error `details`, and headers (`x-request-id`, CORS).
-
-## References
-
-- `apps/api/README.md`
-- `packages/config/README.md`
+- Throw `AppError` with a code from `lib/http/error-code.ts` for expected failures.
+  Its message and details are public. Validation errors use field paths and messages.
+- Keep status mapping and serialization in `lib/http/`. Let `handleError` log unexpected
+  failures and return a redacted 500 with code `INTERNAL_SERVER_ERROR`.
+- Use `context.get('logger')` inside handlers to retain the request ID. Preserve
+  `x-request-id` on responses and expose it through CORS.
+- Keep request completion logs structured with method, path, status and duration.
+  Use the shared Pino logger for JSON in production and pretty output in development.

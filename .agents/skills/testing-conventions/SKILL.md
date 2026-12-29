@@ -1,85 +1,39 @@
 ---
 name: testing-conventions
-description: Use when creating, updating, or reviewing Vitest tests for pure functions, domain API request functions, domain stores, Next.js route handlers, Hono routes, configs, and shared infrastructure modules.
+description: Use when writing or reviewing colocated Vitest cases, transport mocks, API contract tests or shared test configuration.
 ---
 
-# Testing Conventions
+# Vitest conventions
 
-## Scope
+## Scope and placement
 
-Use Vitest for function, store, config, and API behavior only.
+- Cover pure functions, config validation, stores, request functions, shared infrastructure,
+  Hono modules and Next.js route handlers in Node. Leave UI, browser, snapshot and jsdom
+  tests out unless the user explicitly changes that scope.
+- For `<dir>/<name>.ts`, use `<dir>/test/<name>.test.ts`. For example, the health controller
+  maps to `modules/health/test/health.controller.test.ts`. Avoid a separate root test tree.
+- Import test utilities from `vite-plus/test` and the module under test via a concrete
+  relative path. Use the existing Web `@/` alias for shared dependencies.
+- Group related cases with `describe`. Assert public behavior, meaningful edge cases and
+  failures with `expect`, `rejects` and `toThrow`.
 
-Included:
+## Mock boundaries
 
-- Pure functions and formatters (`apps/web/src/shared/lib/utils/**` and `apps/web/src/domains/*/utils/**`).
-- Config modules and environment validators (`apps/web/src/shared/config/**` and `packages/config/**`).
-- Domain HTTP request functions (`apps/web/src/domains/*/api/**`).
-- Domain Zustand stores and watchers (`apps/web/src/domains/*/store/**`).
-- Shared HTTP wrappers, error classes, runtime initializers, and wagmi helpers (`apps/web/src/shared/lib/**`).
-- Hono API modules and HTTP/logger infrastructure (`apps/api/src/modules/**`, `apps/api/src/lib/**`, `apps/api/src/config/**`) and local Next.js route handlers (`apps/web/src/app/api/**`).
+- Domain requests: mock the imported `apiRequest` or `httpRequest` and assert paths,
+  methods and payloads. Keep the domain function under test real.
+- Shared HTTP: keep ky real. Inject a mocked `fetch` returning standard `Response` objects.
+  Cover the relevant status, error fields, cancellation and decoding behavior.
+- Hono: call `honoApp.request(...)` in memory. Check status, JSON, validation details,
+  request IDs and CORS headers where relevant. Avoid opening a listener.
+- Wallet and stores: mock the SDK boundary. Exercise observable transitions and cleanup.
+  Restore store state, mocks and globals between cases.
 
-Excluded by default:
+## Environment and configuration
 
-- UI pages and React components.
-- Browser behavior and end-to-end tests.
-- `jsdom`, Testing Library, and visual tests.
-- Snapshot tests for page output.
-
-## Test Placement
-
-Place each test in a `test/` directory nested directly inside the directory that contains the source module:
-
-```text
-apps/web/src/shared/config/
-  app.ts
-  test/
-    app.test.ts
-```
-
-```text
-apps/web/src/domains/profile/api/
-  get-profile.ts
-  test/
-    get-profile.test.ts
-```
-
-Rules:
-
-1. Match the source basename and append `.test.ts`.
-2. Keep one test file focused on the matching source module.
-3. Do not create a root-level `test/` directory for source tests.
-4. Do not create test barrel exports or test-only module aliases.
-5. Keep test directories next to the code they verify, not in a separate mirrored tree.
-
-## Imports And Mocks
-
-1. Import the concrete source module under test using a relative path such as `../get-profile` or `../formatters`.
-2. Use `@/` aliases when importing cross-domain or `@/shared/*` dependencies.
-3. Mock external dependencies at the narrowest transport or SDK boundary.
-4. Domain API request tests mock `apiRequest` or `httpRequest` from `@/shared/lib/http/ky`, not the request function under test.
-5. Shared HTTP wrapper tests keep real `ky` and mock its `fetch` option with standard `Response` objects.
-6. Assert returned values, thrown errors, request parameters, and state transitions.
-
-## Test Style
-
-1. Group related cases with `describe` and name cases by observable behavior.
-2. Prefer direct `expect` assertions over implementation-detail assertions.
-3. Cover normal behavior and meaningful boundary/error cases.
-4. Keep tests deterministic; do not depend on real network requests, wall-clock time, or machine state.
-5. Do not add local `try`/`catch` blocks when Vitest `rejects` / `toThrow` assertions express the failure.
-
-## Workflow
-
-1. Add the nested `test/` directory beside the source module and create `<name>.test.ts`.
-2. Run `pnpm test` (or `pnpm web:test` / `pnpm test:coverage` as permitted by `AGENTS.md`).
-3. Report test results and disclose any checks not run under `AGENTS.md` Command Restrictions.
-
-Follow `AGENTS.md` Command Restrictions. This workflow does not authorize restricted checks.
-
-## Review Checklist
-
-- Test lives under the source module's nested `test/` directory with matching `<name>.test.ts` filename.
-- Test verifies public function, store, config, or API behavior.
-- External transport/SDK is mocked at the narrowest boundary.
-- No UI or browser test dependencies were added.
-- Permitted tests pass.
+- Root test scripts reuse `.env.development` and skip personal overrides. If a case needs
+  specific values, use `vi.stubEnv` before importing modules that read config at load time.
+  Reset cached modules when needed and restore stubbed variables afterward.
+- Keep startup validation in each `vitest.setup.ts`. Avoid real network access and
+  dependencies on local time, time zones or machine settings.
+- Keep shared discovery and coverage defaults in `vitest.shared.ts`. Workspace
+  `vite.config.ts` files own plugins and coverage paths.
