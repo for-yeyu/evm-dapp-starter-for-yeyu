@@ -1,5 +1,5 @@
 import { HTTPError, TimeoutError as KyTimeoutError } from 'ky'
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { ApiRequestError, HttpRequestError, TimeoutError } from '../../errors/request'
 import { apiRequest, httpRequest } from '../ky'
 
@@ -13,6 +13,11 @@ const apiRequestParams = {
 
 beforeEach(() => {
   fetchMock.mockReset()
+})
+
+afterEach(() => {
+  vi.resetModules()
+  vi.unstubAllEnvs()
 })
 
 describe('httpRequest', () => {
@@ -92,11 +97,30 @@ describe('apiRequest', () => {
     })
   })
 
-  it('converts API error responses to ApiRequestError with real ky', async () => {
+  it('prepends NEXT_PUBLIC_API_BASE_URL when configured and no explicit baseUrl is passed', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'https://api.example.test/')
+    fetchMock.mockResolvedValue(Response.json({ status: 'ok' }))
+
+    const { apiRequest: configuredApiRequest } = await import('../ky')
+
+    await expect(configuredApiRequest({ url: 'health', fetch: fetchMock })).resolves.toEqual({
+      status: 'ok',
+    })
+    expect(fetchMock.mock.calls[0][0]).toMatchObject({
+      url: 'https://api.example.test/api/health',
+    })
+  })
+
+  it('converts API error responses with details to ApiRequestError', async () => {
+    const details = [{ path: 'address', message: 'Invalid EVM address' }]
     const payload = {
-      name: 'ValidationError',
-      message: 'Invalid request',
-      data: { field: 'name' },
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid request',
+        details,
+      },
     }
     fetchMock.mockResolvedValue(Response.json(payload, { status: 400 }))
     const request = apiRequest(apiRequestParams)
@@ -105,8 +129,30 @@ describe('apiRequest', () => {
       name: 'ApiRequestError',
       message: 'Invalid request',
       status: 400,
-      responseErrorName: 'ValidationError',
-      responseErrorData: { field: 'name' },
+      code: 'VALIDATION_ERROR',
+      details,
+      cause: expect.any(HttpRequestError),
+    })
+    await expect(request).rejects.toBeInstanceOf(ApiRequestError)
+  })
+
+  it('converts API error responses without details to ApiRequestError with null details', async () => {
+    const payload = {
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Not found',
+      },
+    }
+    fetchMock.mockResolvedValue(Response.json(payload, { status: 404 }))
+    const request = apiRequest(apiRequestParams)
+
+    await expect(request).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      message: 'Not found',
+      status: 404,
+      code: 'NOT_FOUND',
+      details: null,
       cause: expect.any(HttpRequestError),
     })
     await expect(request).rejects.toBeInstanceOf(ApiRequestError)
@@ -137,9 +183,12 @@ describe('apiRequest', () => {
     null,
     [],
     'Unexpected response',
-    { message: 'Missing name' },
-    { name: 'InvalidError', message: 123, data: null },
-    { name: 'InvalidError', message: 'Missing data' },
+    { message: 'Missing envelope' },
+    { name: 'LegacyError', message: 'Legacy format', data: null },
+    { success: true, error: { code: 'NOT_FOUND', message: 'Not found' } },
+    { success: false, error: { code: 'NOT_FOUND' } },
+    { success: false, error: { code: 123, message: 'Invalid code' } },
+    { success: false, error: [] },
   ])('preserves HTTP errors for invalid API error payloads: %j', async (payload) => {
     fetchMock.mockResolvedValue(Response.json(payload, { status: 500 }))
 

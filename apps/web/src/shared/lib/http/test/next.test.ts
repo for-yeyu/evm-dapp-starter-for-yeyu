@@ -37,9 +37,12 @@ describe('withResponse', () => {
 
     expect(response.status).toBe(400)
     await expect(response.json()).resolves.toEqual({
-      name: 'TimeoutError',
-      message: 'Invalid request',
-      data: { field: 'name' },
+      success: false,
+      error: {
+        code: 'TimeoutError',
+        message: 'Invalid request',
+        details: { field: 'name' },
+      },
     })
     expect(console.error).not.toHaveBeenCalled()
   })
@@ -55,9 +58,11 @@ describe('withResponse', () => {
 
     expect(response.status).toBe(400)
     await expect(response.json()).resolves.toEqual({
-      name: 'TimeoutError',
-      message: 'Invalid request',
-      data: null,
+      success: false,
+      error: {
+        code: 'TimeoutError',
+        message: 'Invalid request',
+      },
     })
   })
 
@@ -73,9 +78,11 @@ describe('withResponse', () => {
 
     expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: 'InternalServerError',
-      message: 'Internal Server Error',
-      data: null,
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Internal server error',
+      },
     })
     expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
   })
@@ -89,9 +96,11 @@ describe('withResponse', () => {
 
     expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: 'InternalServerError',
-      message: 'Internal Server Error',
-      data: null,
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Internal server error',
+      },
     })
     expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
   })
@@ -105,9 +114,11 @@ describe('withResponse', () => {
 
     expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: 'InternalServerError',
-      message: 'Internal Server Error',
-      data: null,
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Internal server error',
+      },
     })
     expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
   })
@@ -121,9 +132,11 @@ describe('withResponse', () => {
 
     expect(response.status).toBe(500)
     await expect(response.json()).resolves.toEqual({
-      name: 'InternalServerError',
-      message: 'Internal Server Error',
-      data: null,
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: 'Internal server error',
+      },
     })
     expect(console.error).toHaveBeenCalledExactlyOnceWith(error)
   })

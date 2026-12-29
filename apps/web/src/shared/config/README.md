@@ -7,6 +7,7 @@ them to domains and shared infrastructure.
 | Module                           | Export                                       | Consumers                                                                                                     |
 | -------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [app.ts](app.ts)                 | `appConfig`                                  | The root layout and header use the app name. RainbowKit connectors use the name and WalletConnect project ID. |
+| [api.ts](api.ts)                 | `apiConfig`                                  | [apiRequest](../lib/http/ky.ts) uses the optional `apiBaseUrl` when resolving `/api` endpoints.               |
 | [environment.ts](environment.ts) | `environmentConfig`, `Environment`           | Chain configuration selects the network set using `NEXT_PUBLIC_ENVIRONMENT`.                                  |
 | [chains.ts](chains.ts)           | `chainConfig`, `ChainId`, `SupportedChainId` | wagmi, the wallet store and the network selector share chain metadata and ordering.                           |
 

@@ -32,18 +32,29 @@ describe('HttpRequestError', () => {
 })
 
 describe('ApiRequestError', () => {
-  it('stores the API response error details', () => {
+  it('stores the API response error code and details', () => {
     const error = new ApiRequestError(undefined, {
       data: {
         status: 422,
-        responseErrorName: 'ValidationError',
-        responseErrorData: { field: 'name' },
+        code: 'VALIDATION_ERROR',
+        details: { field: 'name' },
       },
     })
 
     expect(error.message).toBe('API request failed.')
     expect(error.status).toBe(422)
-    expect(error.responseErrorName).toBe('ValidationError')
-    expect(error.responseErrorData).toEqual({ field: 'name' })
+    expect(error.code).toBe('VALIDATION_ERROR')
+    expect(error.details).toEqual({ field: 'name' })
+  })
+
+  it('defaults details to null when omitted', () => {
+    const error = new ApiRequestError(undefined, {
+      data: {
+        status: 404,
+        code: 'NOT_FOUND',
+      },
+    })
+
+    expect(error.details).toBeNull()
   })
 })

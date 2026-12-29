@@ -37,6 +37,7 @@ for how the Web client resolves `/api` paths.
 | --------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_ENVIRONMENT`               | Web and API | Selects `development` or `production`. Web uses it to choose [supported networks](apps/web/src/shared/config/README.md). |
 | `NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID` | Web         | WalletConnect project ID, 32 hexadecimal characters                                                                      |
+| `NEXT_PUBLIC_API_BASE_URL`              | Web (opt.)  | Optional base URL for `/api` requests; defaults to same-origin `/api` when omitted                                       |
 | `API_PORT`                              | API         | Listening port, an integer from 1 to 65535                                                                               |
 | `API_CORS_ORIGINS`                      | API         | Allowed CORS origins, comma-separated URLs or `*`                                                                        |
 | `API_SERVICE_NAME`                      | API (opt.)  | Optional service name attached to structured API logs                                                                    |

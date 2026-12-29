@@ -14,18 +14,19 @@ Reactive connection and chain state lives in the
 
 ## HTTP and caching
 
-[ky.ts](http/ky.ts) provides the [JSON request helpers](../../domains/README.md#url-resolution).
+[ky.ts](http/ky.ts) provides the [JSON request helpers](../../domains/README.md#url-resolution)
+and converts structured `{ success: false, error }` responses into `ApiRequestError`.
 [react-query.ts](http/react-query.ts) configures a 60-second stale time for queries,
 disables query retries and hashes query keys with viem's `stringify`.
 
-[withResponse](http/next.ts) is a helper for Next.js route handlers. The
-[Hono service](../../../../api/README.md#error-responses) has its own response contract.
+[withResponse](http/next.ts) wraps Next.js route handlers and emits the same error
+envelope as the [Hono service](../../../../api/README.md#error-responses).
 
-| Next.js handler outcome           | HTTP status | JSON body                                                                      |
-| --------------------------------- | ----------- | ------------------------------------------------------------------------------ |
-| Success                           | 200         | Handler result                                                                 |
-| `BaseError` with `needFix: false` | 400         | The error's `name` and `message`, plus `data` set to `publicData`              |
-| Other exception                   | 500         | `{"name":"InternalServerError","message":"Internal Server Error","data":null}` |
+| Next.js handler outcome           | HTTP status | JSON body                                                                                                                                  |
+| --------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Success                           | 200         | Handler result                                                                                                                             |
+| `BaseError` with `needFix: false` | 400         | `{"success":false,"error":{"code":error.name,"message":error.message,"details":publicData}}` (omits `details` when `publicData` is `null`) |
+| Other exception                   | 500         | `{"success":false,"error":{"code":"INTERNAL_SERVER_ERROR","message":"Internal server error"}}`                                             |
 
 The wrapper logs unexpected exceptions on the server. It keeps `BaseError.data` and
 `cause` private. Only use `needFix: false` for client-safe names and messages.

@@ -1,9 +1,22 @@
 import type { Options } from 'ky'
 import ky, { HTTPError, TimeoutError as KyTimeoutError } from 'ky'
+import { apiConfig } from '@/shared/config/api'
 import { ApiRequestError, HttpRequestError, TimeoutError } from '../errors/request'
 
 export type HttpRequestParams = Options & {
   url?: string
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+function parseApiErrorPayload(json: unknown) {
+  if (!isRecord(json) || json.success !== false || !isRecord(json.error)) {
+    return null
+  }
+
+  const { code, message, details = null } = json.error
+  return typeof code === 'string' && typeof message === 'string' ? { code, message, details } : null
 }
 
 /**
@@ -31,25 +44,19 @@ export async function httpRequest<T = unknown>(params: HttpRequestParams): Promi
 
 export async function apiRequest<T = unknown>(params: HttpRequestParams): Promise<T> {
   try {
-    return await httpRequest<T>({ prefix: '/api', ...params })
+    const defaultPrefix =
+      params.baseUrl === undefined && apiConfig.apiBaseUrl ? `${apiConfig.apiBaseUrl}/api` : '/api'
+
+    return await httpRequest<T>({ prefix: defaultPrefix, ...params })
   } catch (error) {
-    if (error instanceof HttpRequestError) {
-      const json = error.json
-      if (
-        error.status != null &&
-        typeof json === 'object' &&
-        json !== null &&
-        'name' in json &&
-        typeof json.name === 'string' &&
-        'message' in json &&
-        typeof json.message === 'string' &&
-        'data' in json
-      ) {
-        throw new ApiRequestError(json.message, {
+    if (error instanceof HttpRequestError && error.status != null) {
+      const payload = parseApiErrorPayload(error.json)
+      if (payload != null) {
+        throw new ApiRequestError(payload.message, {
           data: {
             status: error.status,
-            responseErrorName: json.name,
-            responseErrorData: json.data,
+            code: payload.code,
+            details: payload.details,
           },
           cause: error,
         })

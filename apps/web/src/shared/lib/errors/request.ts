@@ -35,21 +35,21 @@ export class HttpRequestError extends BaseError {
 export type ApiRequestErrorOptions = BaseErrorOptions & {
   data: {
     status: number
-    responseErrorName: string
-    responseErrorData: unknown
+    code: string
+    details?: unknown
   }
 }
 
 export class ApiRequestError extends BaseError {
   name = 'ApiRequestError'
   status: number
-  responseErrorName: string
-  responseErrorData: unknown
+  code: string
+  details: unknown
 
   constructor(message = 'API request failed.', options: ApiRequestErrorOptions) {
     super(message, options)
     this.status = options.data.status
-    this.responseErrorName = options.data.responseErrorName
-    this.responseErrorData = options.data.responseErrorData
+    this.code = options.data.code
+    this.details = options.data.details ?? null
   }
 }

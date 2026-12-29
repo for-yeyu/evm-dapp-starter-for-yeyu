@@ -42,12 +42,13 @@ that error instance synchronously in `onError` so the global toast handler skips
 
 HTTP request functions import transport helpers from [shared/lib/http/ky.ts](../shared/lib/http/ky.ts).
 
-| Helper        | URL behavior                                                                                                               |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `httpRequest` | Sends the supplied URL and ky options. Use a full URL for a separate HTTP origin.                                          |
-| `apiRequest`  | Supplies `/api` as the default prefix. A relative path such as `health` resolves to `/api/health` on the browser's origin. |
+| Helper        | URL behavior                                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `httpRequest` | Sends the supplied URL and ky options. Use a full URL for a separate HTTP origin.                                                                                                   |
+| `apiRequest`  | Supplies `${apiConfig.apiBaseUrl}/api` when `NEXT_PUBLIC_API_BASE_URL` is set, or `/api` on the browser's origin when omitted. Converts structured API errors to `ApiRequestError`. |
 
-With the development settings, Web runs on port 2233 and [Hono](../../../api/README.md)
-serves `GET /api/health` on port 2222. [next.config.ts](../../next.config.ts) defines
-no rewrite between them. Same-origin access requires a proxy or rewrite. Direct
-browser requests across origins require the API to allow the Web origin.
+With the development settings, Web runs on port 2233, [Hono](../../../api/README.md)
+serves `GET /api/health` on port 2222, and `.env.development` sets
+`NEXT_PUBLIC_API_BASE_URL=http://localhost:2222` so `apiRequest({ url: 'health' })`
+reaches Hono directly over CORS. Leave `NEXT_PUBLIC_API_BASE_URL` unset when serving
+`/api` from the same origin (such as a reverse proxy or Next.js route handlers).

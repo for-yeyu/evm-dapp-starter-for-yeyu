@@ -13,7 +13,14 @@ export function withResponse<Args extends unknown[] = unknown[]>(
     } catch (error) {
       if (error instanceof BaseError && !error.needFix) {
         return NextResponse.json(
-          { name: error.name, message: error.message, data: error.publicData },
+          {
+            success: false,
+            error: {
+              code: error.name,
+              message: error.message,
+              ...(error.publicData !== null ? { details: error.publicData } : {}),
+            },
+          },
           { status: 400 },
         )
       }
@@ -21,7 +28,13 @@ export function withResponse<Args extends unknown[] = unknown[]>(
       console.error(error)
 
       return NextResponse.json(
-        { name: 'InternalServerError', message: 'Internal Server Error', data: null },
+        {
+          success: false,
+          error: {
+            code: 'INTERNAL_SERVER_ERROR',
+            message: 'Internal server error',
+          },
+        },
         { status: 500 },
       )
     }
