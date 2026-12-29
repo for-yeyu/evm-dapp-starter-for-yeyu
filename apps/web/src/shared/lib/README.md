@@ -1,11 +1,11 @@
 # Shared Infrastructure (`apps/web/src/shared/lib`)
 
 `src/shared/lib` provides the foundational Web3, HTTP, caching, error-reporting, and
-utility modules wired into the application by [Providers](../ui/README.md).
+utility modules wired into the application provider composition and domain modules.
 
 ## Directory layout
 
-- `web3/wagmi.ts`: SSR-enabled `wagmiConfig`, `createChainTransport` (building viem `fallback` or `http` transports from `chainConfig.rpcUrls`), RainbowKit browser connectors, and `convertMaybeEvmError`.
+- `web3/wagmi.ts`: SSR-enabled `wagmiConfig`, `createChainTransport` (building viem RPC fallback or HTTP transports from `chainConfig.rpcUrls`), RainbowKit browser connectors, and `convertMaybeEvmError`.
 - `http/ky.ts`: `apiRequest` (for `/api/**`) and `httpRequest` (for external HTTP APIs).
 - `http/next.ts`: `withResponse` wrapper for local Next.js route handlers.
 - `http/react-query.ts`: shared `queryClient` (60s stale time, retries disabled, viem `stringify` key hashing, and global cache error forwarding).

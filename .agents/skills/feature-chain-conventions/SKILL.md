@@ -43,7 +43,8 @@ apps/web/src/app/<route>/page.tsx
 - `apps/web/src/app/**`: thin route entries and Next.js framework files.
 - `apps/web/src/widgets/<widget>/**`: cross-domain layout and composite UI blocks (Header, Sidebar, Footer).
 - `apps/web/src/domains/<domain>/**`: self-contained business domain (`components/`, `hooks/`, `api/`, `store/`, `types/`, `abis/`, `utils/`).
-- `apps/web/src/shared/ui/**`: global providers, SVGs, and shadcn primitives.
+- `apps/web/src/shared/ui/**`: global handlers, SVGs, and shadcn primitives. Application
+  provider composition belongs in `apps/web/src/widgets/**`.
 - `apps/web/src/shared/config/**`: validated public runtime config entry points.
 - `apps/web/src/shared/lib/**`: foundational HTTP, error, runtime, wagmi, and utility code.
 - `apps/web/src/shared/styles/**`: global style entry, theme CSS, and font setup.

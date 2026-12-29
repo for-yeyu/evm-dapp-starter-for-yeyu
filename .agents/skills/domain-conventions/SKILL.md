@@ -45,7 +45,7 @@ Even though files are colocated inside one domain folder, preserve clean interna
 1. Keep code inside `src/domains/<domain>` by default when only one domain uses it.
 2. Move primitives to `src/shared` only when they are domain-agnostic (for example formatters, HTTP transport, shadcn primitives, global theme/config).
 3. `src/shared/{config,lib,styles}` and `src/shared/ui/shadcn` must never import from `src/domains/**`.
-4. Avoid circular dependencies between domains. Foundational domains (such as `domains/wallet`) may expose concrete store/component modules consumed by feature domains, layout widgets (`src/widgets/*`), or global providers (`src/shared/ui/providers`), but feature domains should not form two-way imports.
+4. Avoid circular dependencies between domains. Foundational domains such as `domains/wallet` may expose concrete store and component modules consumed by feature domains and layout widgets (`src/widgets/*`). Keep application provider composition in `src/widgets` so `src/shared` stays domain-agnostic.
 
 ## Review Checklist
 

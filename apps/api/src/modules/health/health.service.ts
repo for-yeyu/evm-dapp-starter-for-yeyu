@@ -1,5 +1,7 @@
 import { appConfig } from '../../config/app.ts'
 
+let shuttingDown = false
+
 export const healthService = {
   getOverview: () => ({
     message: 'Hello Hono~',
@@ -9,4 +11,8 @@ export const healthService = {
   getHealth: () => ({
     status: 'ok' as const,
   }),
+  isReady: () => !shuttingDown,
+  beginShutdown: () => {
+    shuttingDown = true
+  },
 }

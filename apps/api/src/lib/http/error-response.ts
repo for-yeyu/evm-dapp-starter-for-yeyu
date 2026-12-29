@@ -50,26 +50,16 @@ const logError = (
   requestLogger.warn(data, 'request failed')
 }
 
-const mapHttpException = (
-  status: number,
-): { code: ErrorCode; message: string; status: ContentfulStatusCode } | undefined => {
-  if (status === 400) {
-    return { code: errorCode.badRequest, message: 'Invalid request', status: 400 }
-  }
-  if (status === 401) {
-    return { code: errorCode.unauthorized, message: 'Unauthorized', status: 401 }
-  }
-  if (status === 403) {
-    return { code: errorCode.forbidden, message: 'Forbidden', status: 403 }
-  }
-  if (status === 404) {
-    return { code: errorCode.notFound, message: 'Not found', status: 404 }
-  }
-  if (status === 429) {
-    return { code: errorCode.tooManyRequests, message: 'Too many requests', status: 429 }
-  }
-
-  return undefined
+const publicHttpErrors: Partial<Record<number, { code: ErrorCode; message: string }>> = {
+  400: { code: errorCode.badRequest, message: 'Invalid request' },
+  401: { code: errorCode.unauthorized, message: 'Unauthorized' },
+  403: { code: errorCode.forbidden, message: 'Forbidden' },
+  404: { code: errorCode.notFound, message: 'Not found' },
+  405: { code: errorCode.methodNotAllowed, message: 'Method not allowed' },
+  409: { code: errorCode.conflict, message: 'Conflict' },
+  422: { code: errorCode.unprocessableEntity, message: 'Unprocessable entity' },
+  429: { code: errorCode.tooManyRequests, message: 'Too many requests' },
+  503: { code: errorCode.serviceUnavailable, message: 'Service unavailable' },
 }
 
 export const handleError = (error: Error, context: Context<AppEnv>) => {
@@ -84,15 +74,15 @@ export const handleError = (error: Error, context: Context<AppEnv>) => {
   }
 
   if (error instanceof HTTPException) {
-    const mapped = mapHttpException(error.status)
+    const mapped = publicHttpErrors[error.status]
     if (mapped) {
       logError(context, {
         code: mapped.code,
-        status: mapped.status,
+        status: error.status,
         errorMessage: error.message,
       })
 
-      return errorResponse(context, mapped)
+      return errorResponse(context, { ...mapped, status: error.status })
     }
   }
 

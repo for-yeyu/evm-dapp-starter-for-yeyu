@@ -36,7 +36,9 @@ apps/web/src/app/(home)/page.tsx
 -> apps/web/src/domains/home/components/home-page.tsx
 ```
 
-Global providers live under `apps/web/src/shared/ui/providers` and cross-domain layout blocks (such as `Header`) live under `apps/web/src/widgets/*`; both are mounted in `apps/web/src/app/layout.tsx`.
+Global handlers and UI primitives live under `apps/web/src/shared/ui`, while the
+application provider composition lives under `apps/web/src/widgets/*`. Both are mounted
+in `apps/web/src/app/layout.tsx`.
 
 ## Route Handler Rules
 

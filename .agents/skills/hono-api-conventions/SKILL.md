@@ -54,7 +54,7 @@ app.ts -> modules/<feature>/<feature>.controller.ts -> <feature>.schema.ts / <fe
 
 1. Validate `param`, `query`, and `json` inputs with `zValidator` from `src/lib/http/z-validator.ts` and read parsed values with `context.req.valid(...)`.
 2. Throw `AppError` with a code from `src/lib/http/error-code.ts` for expected client-facing failures.
-3. Do not add local `try`/`catch` blocks or fallback responses for ordinary control flow; let `handleError` redact unexpected failures to HTTP 500 `INTERNAL_SERVER_ERROR`.
+3. Do not add local `try`/`catch` blocks or alternate success responses for ordinary control flow; let `handleError` redact unexpected failures to HTTP 500 `INTERNAL_SERVER_ERROR`. RPC fallback configuration is limited to the Web chain transport layer.
 4. Use `context.get('logger')` for request-scoped logging so entries carry `requestId`.
 5. Preserve the `x-request-id` response header and unified error envelope `{ success: false, error: { code, message, details? } }`.
 

@@ -6,7 +6,7 @@ Next.js route handlers.
 
 ## Directory responsibilities
 
-- `layout.tsx`: mounts global stylesheets, font variables, [Providers](../shared/ui/README.md), and top-level [layout widgets](../widgets/README.md).
+- `layout.tsx`: mounts global stylesheets, font variables, the application provider composition, and top-level [layout widgets](../widgets/README.md).
 - `error.tsx` and `not-found.tsx`: segment error and 404 boundaries.
 - `<route>/page.tsx`: thin route entries delegating directly to a domain page component.
 - `api/**/route.ts` (optional): local Next.js Route Handlers when a route must run inside the Next.js server rather than `apps/api`.

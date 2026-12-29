@@ -6,13 +6,13 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { useEffect } from 'react'
 import { WagmiProvider } from 'wagmi'
 import { initializeEvmStore } from '@/domains/wallet/store/init-evm-store'
+import { RainbowKitProvider } from '@/domains/wallet/components/rainbow-kit-provider'
 import { queryClient } from '@/shared/lib/http/react-query'
 import { wagmiConfig } from '@/shared/lib/web3/wagmi'
 import { Toaster } from '@/shared/ui/shadcn/sonner'
-import { ErrorHandler } from './error-handler'
-import { RainbowKitProvider } from './rainbow-kit-provider'
+import { ErrorHandler } from '@/shared/ui/providers/error-handler'
 
-export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
+export const AppProviders: FC<{ children: ReactNode }> = ({ children }) => {
   useEffect(() => initializeEvmStore(), [])
 
   return (

@@ -15,13 +15,13 @@ const conventionGroups = [
     items: [
       'Load .env* files exclusively from the monorepo root via dotenvx (no workspace .env files).',
       'Read process.env only in packages/config/src/env.ts (enforced by Oxlint no-restricted-properties).',
-      'Maintain static chain definitions and multi-endpoint fallback RPC URLs in shared/config/chains.ts.',
+      'Maintain static chain definitions and RPC fallback URLs in shared/config/chains.ts.',
     ],
   },
   {
     title: 'Unified Error & Transport Contract',
     items: [
-      'Do not mask failures with local try/catch fallbacks in feature code; report errors through QueryCache, MutationCache, and errorStore.',
+      'Do not mask failures with local try/catch in feature code; report errors through QueryCache, MutationCache, and errorStore.',
       'Both Hono and Next.js withResponse emit { success: false, error: { code, message, details? } }, parsed into ApiRequestError.',
       'Keep chain simulation, transaction submission, and receipt tracking in separate focused web3 hooks.',
     ],

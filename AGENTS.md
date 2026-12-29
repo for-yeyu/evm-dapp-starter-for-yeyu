@@ -15,7 +15,10 @@ documented commands. Skills must defer to this section rather than prescribe res
 
 ## Code Style
 
-- Do not add local `try`/`catch` blocks or fallback behavior in feature code.
+- Do not add local `try`/`catch` blocks in feature code. The `fallback` rule applies only
+  to RPC fallback transport configuration. Keep RPC fallback transports in the static
+  chain modules `apps/web/src/shared/config/chains.ts` and
+  `apps/web/src/shared/lib/web3/wagmi.ts`.
 - Use lower camelCase for constants, including module-level constants.
 - Do not use `UPPER_SNAKE_CASE` constant names.
 - Keep local-only types inline. Do not create named props/types unless they are shared or exported.

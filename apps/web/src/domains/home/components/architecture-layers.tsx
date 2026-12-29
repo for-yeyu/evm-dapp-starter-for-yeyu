@@ -16,7 +16,7 @@ const webLayers = [
   },
   {
     path: 'src/shared',
-    role: 'Domain-agnostic providers, shadcn primitives, runtime config, HTTP/wagmi clients, errors, and styles.',
+    role: 'Domain-agnostic runtime handlers, shadcn primitives, runtime config, HTTP/wagmi clients, errors, and styles.',
   },
 ] as const
 

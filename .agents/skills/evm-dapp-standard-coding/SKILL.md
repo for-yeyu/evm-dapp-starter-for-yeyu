@@ -20,8 +20,13 @@ Use this skill for any implementation, refactor, or review task in this reposito
 7. Client components must not request HTTP APIs directly; they consume hooks from `hooks/`.
 8. `apps/web/src/shared/config` exposes validated public runtime config from `packages/config`.
 9. `apps/web/src/shared/lib` owns foundational HTTP, error, runtime, wagmi, and utility modules.
-10. `apps/web/src/shared/ui` owns global providers and shadcn/SVG primitives.
+10. `apps/web/src/shared/ui` owns global handlers and shadcn/SVG primitives. Application
+    provider composition belongs under `apps/web/src/widgets`.
 11. `apps/web/src/shared/styles` owns global style entry, theme variables, and font wiring.
+
+12. The `fallback` rule applies only to RPC fallback transports in static chain
+    configuration. Keep those transports in the chain configuration and Web3 transport
+    modules.
 
 ## Skill Routing
 

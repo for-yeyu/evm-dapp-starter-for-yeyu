@@ -8,7 +8,7 @@ describe('parseApiConfig', () => {
         NEXT_PUBLIC_ENVIRONMENT: ' production ',
         API_PORT: '3333',
         API_SERVICE_NAME: ' evm-dapp-api ',
-        API_CORS_ORIGINS: 'http://localhost:2233, https://app.example.com ',
+        API_CORS_ORIGINS: 'http://localhost:2233/, https://APP.example.com:443/ ',
       }),
     ).toEqual({
       environment: 'production',
@@ -32,6 +32,37 @@ describe('parseApiConfig', () => {
       serviceName: undefined,
       corsOrigins: '*',
     })
+  })
+
+  it('rejects the wildcard in production even with surrounding whitespace', () => {
+    expect(() =>
+      parseApiConfig({
+        NEXT_PUBLIC_ENVIRONMENT: 'production',
+        API_PORT: '3333',
+        API_CORS_ORIGINS: ' * ',
+      }),
+    ).toThrow('Production requires explicit CORS origins')
+  })
+
+  it.each([
+    'ftp://app.example.com',
+    'https://app.example.com/private',
+    'https://app.example.com/..',
+    'https://app.example.com?query',
+    'https://app.example.com#fragment',
+    'https://user:pass@app.example.com',
+    'https://*.example.com',
+    'https://app.example.com, *',
+    'https://app.example.com,',
+    'https://app.example.com:invalid',
+  ])('rejects invalid CORS origins even in development (%s)', (origins) => {
+    expect(() =>
+      parseApiConfig({
+        NEXT_PUBLIC_ENVIRONMENT: 'development',
+        API_PORT: '2222',
+        API_CORS_ORIGINS: origins,
+      }),
+    ).toThrow('API_CORS_ORIGINS')
   })
 
   it('rejects out-of-range ports or malformed CORS origins', () => {

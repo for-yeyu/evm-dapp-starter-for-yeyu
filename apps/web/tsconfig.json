@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
     "allowJs": true,
-    "esModuleInterop": true,
     "incremental": true,
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
@@ -22,7 +21,8 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "types": ["vite-plus/test/globals"]
+    "types": ["vite-plus/test/globals"],
+    "esModuleInterop": true
   },
   "exclude": ["node_modules"],
   "include": [

@@ -18,13 +18,17 @@ entries from this package.
 packages/config/src/
   env.ts                 # Sole module permitted to read process.env (enforced by Oxlint)
   shared/environment.ts  # Shared Environment union ('development' | 'production')
+  schemas/
+    environment.ts       # Shared Zod validator for NEXT_PUBLIC_ENVIRONMENT
+    web.ts               # Web environment schema and URL normalization
+    api.ts               # API environment schema and CORS rules
   web/
     env.ts               # Picks NEXT_PUBLIC_* variables for Web
     client.ts            # Browser-safe public config (must never import zod)
-    server.ts            # Zod schema validation for Web startup/build
+    server.ts            # Parses Web variables and maps them to webConfig
   api/
     env.ts               # Picks API_* and shared environment variables for Hono
-    server.ts            # Zod schema validation for API startup
+    server.ts            # Parses API variables and maps them to apiConfig
 ```
 
 ## Configuration sources
@@ -36,7 +40,12 @@ packages/config/src/
 
 Shell and platform environment variables take highest precedence, followed by `*.local`
 files, then base `.env.<mode>` files. Never add `.env*` files inside `apps/*` or
-`packages/*`, and never add fallback defaults in `vitest.setup.ts`.
+`packages/*`, and never add environment fallback defaults in `vitest.setup.ts`.
+
+The API accepts `API_CORS_ORIGINS=*` only in development. Production startup requires
+one or more comma-separated HTTP(S) origins, such as `https://app.example.com`.
+The validator normalizes a trailing slash and default ports. It rejects empty entries,
+wildcard hosts, credentials, paths, queries and fragments.
 
 ## How to add configuration
 
@@ -46,6 +55,7 @@ files, then base `.env.<mode>` files. Never add `.env*` files inside `apps/*` or
 2. **Wire a new environment variable**:
    - Read `process.env.<KEY>` using static dot access in `src/env.ts`.
    - Forward it in `src/web/env.ts` or `src/api/env.ts`.
-   - Validate it with Zod in the matching `server.ts` (and expose public `NEXT_PUBLIC_*` values in `src/web/client.ts` without importing `zod`).
+   - Define validation and normalization in `src/schemas/web.ts` or `src/schemas/api.ts`. Map the parsed field in the matching `server.ts`.
+   - Expose public `NEXT_PUBLIC_*` values in `src/web/client.ts`. Keep Zod and `src/schemas/` out of browser imports.
    - Add the key to root `.env.development` / `.env.production` (if required) and to [turbo.json](../../turbo.json) `env` / `passThroughEnv`.
    - Expose it through a focused module in `apps/web/src/shared/config/` or `apps/api/src/config/app.ts`, and cover validation behavior in colocated `test/*.test.ts`.

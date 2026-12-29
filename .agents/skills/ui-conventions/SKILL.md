@@ -15,7 +15,9 @@ Applies to `apps/web/src/domains/*/components/**`, `apps/web/src/widgets/**`, an
 2. Split meaningful page sections, stateful blocks, or repeated UI patterns into focused kebab-case child files in the same domain `components/` folder (for example `swap-form.tsx`, `token-selector.tsx`).
 3. Do not put an entire complex page implementation in one `<domain>-page.tsx` file; keep it as a composition entry.
 4. Cross-domain layout and composite blocks (`Header`, `Sidebar`, `Footer`) live in `apps/web/src/widgets/<widget>/<widget>.tsx` (with optional kebab-case child pieces beside them).
-5. Global providers live in `apps/web/src/shared/ui/providers/`.
+5. Global handlers and provider primitives live in `apps/web/src/shared/ui/providers/`; the
+   application provider composition belongs in `apps/web/src/widgets/` so it can compose
+   domain capabilities without making `shared` depend on `domains`.
 6. Domain modals stay inside `apps/web/src/domains/<domain>/components/`; cross-domain SVG components live in `apps/web/src/shared/ui/svgs/` when needed.
 7. Do not create `index.ts` or `index.tsx` barrel exports; always use concrete kebab-case filenames.
 

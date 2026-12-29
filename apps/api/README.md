@@ -5,6 +5,27 @@
 `src/app.ts` owns global middleware and route mounting so `honoApp.request()` can be
 exercised directly in tests without opening a network port.
 
+## Production runtime
+
+Run `vp run api:start` from the repository root. The script loads production settings
+through dotenvx and starts the Hono workspace through Turbo. The API runs
+`node src/server.ts` directly on Node.js 24 (>=24.11.0). It has no separate build step.
+Keep `packages/config` linked as a workspace and include both workspaces' source files.
+The root command also requires the repository's CLI tools.
+
+Use explicit `.ts` extensions for relative imports and `import type` for type-only
+dependencies. The API and config TypeScript settings enforce compatibility with
+[Node.js type stripping](https://nodejs.org/docs/latest-v24.x/api/typescript.html).
+
+## Health checks
+
+- `GET /api/health` reports process liveness with HTTP 200.
+- `GET /api/health/ready` returns HTTP 200 while ready. On SIGINT or SIGTERM, the API
+  marks itself unavailable before closing the listener. Any readiness request still
+  being handled at that point can return HTTP 503 with `SERVICE_UNAVAILABLE`.
+
+Both responses disable caching. The API currently has no external dependencies to probe.
+
 ## Directory layout
 
 ```text
@@ -72,14 +93,16 @@ and let `error-response.ts` serialize all errors into the unified envelope:
 }
 ```
 
-Unexpected exceptions are logged at `error` level and redacted to HTTP `500` with code
-`INTERNAL_SERVER_ERROR`.
+Hono `HTTPException` responses preserve 400, 401, 403, 404, 405, 409, 422, 429 and
+503 with fixed public messages. Schema validation continues to return HTTP 400 with
+`VALIDATION_ERROR`. Unexpected exceptions are logged at `error` level and redacted to
+HTTP 500 with code `INTERNAL_SERVER_ERROR`.
 
 ## Pure-frontend projects
 
 `apps/web` has no package or build dependency on `apps/api`:
 
-- **Leave dormant**: run `pnpm run web:dev` / `pnpm run web:build` without setting `API_*` variables in deployment.
+- **Leave dormant**: run `vp run web:dev` / `vp run web:build` without setting `API_*` variables in deployment.
 - **Remove completely**: delete `apps/api` (`rm -rf apps/api`) if no standalone backend is needed.
 
 See [configuration sources](../../packages/config/README.md#configuration-sources) and

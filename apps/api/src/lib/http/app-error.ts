@@ -12,9 +12,12 @@ const errorStatusByCode = {
   [errorCode.unauthorized]: 401,
   [errorCode.forbidden]: 403,
   [errorCode.notFound]: 404,
+  [errorCode.methodNotAllowed]: 405,
   [errorCode.conflict]: 409,
+  [errorCode.unprocessableEntity]: 422,
   [errorCode.tooManyRequests]: 429,
   [errorCode.internalServerError]: 500,
+  [errorCode.serviceUnavailable]: 503,
 } as const satisfies Record<ErrorCode, ContentfulStatusCode>
 
 export class AppError extends Error {

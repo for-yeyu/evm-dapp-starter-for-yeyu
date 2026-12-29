@@ -1,12 +1,12 @@
 # Shared Foundation (`apps/web/src/shared`)
 
-`src/shared` contains domain-agnostic UI primitives, global framework providers, typed
+`src/shared` contains domain-agnostic UI primitives, global runtime handlers, typed
 runtime configuration, core infrastructure, and global stylesheets reused across the Web
 application.
 
 | Directory                  | Responsibility                                                           |
 | -------------------------- | ------------------------------------------------------------------------ |
-| [ui](ui/README.md)         | Global providers, generated `shadcn/ui` primitives, and shared SVGs      |
+| [ui](ui/README.md)         | Global handlers, generated `shadcn/ui` primitives, and shared SVGs       |
 | [config](config/README.md) | Public app identity, active environment, API base URL, and EVM chains    |
 | [lib](lib/README.md)       | HTTP transport, React Query client, wagmi client, error store, and utils |
 | [styles](styles/README.md) | Tailwind CSS v4 entry, shadcn theme variables, and Next.js font setup    |

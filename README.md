@@ -15,24 +15,27 @@ viem, Hono, Turborepo, and Vite Plus.
 
 ## Quick start
 
-Requires Node.js 24 (`>=24.11.0`) and pnpm `12.31.0`, declared in [package.json](package.json).
+Use Node.js 24 (`>=24.11.0`) and pnpm `12.31.0` from [package.json](package.json).
+Install dependencies with pnpm. Run the root scripts with Vite+ (`vp`), as CI does.
+If the CLI is only installed locally, use `pnpm exec vp` in place of `vp`.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm run dev
+vp run dev
 ```
 
 Common workspace commands (run from the repository root):
 
 | Command            | Purpose                                                                    |
 | ------------------ | -------------------------------------------------------------------------- |
-| `pnpm run dev`     | Start Web (`:2233`) and API (`:2222`) with root `.env.development`         |
-| `pnpm run web:dev` | Start only the Next.js Web workspace                                       |
-| `pnpm run api:dev` | Start only the Hono API workspace                                          |
-| `pnpm run build`   | Build production bundles with root `.env.production`                       |
-| `pnpm run check`   | Run formatting, Oxlint, and type-aware TypeScript checks across workspaces |
-| `pnpm run test`    | Run all colocated Vitest unit test suites                                  |
-| `pnpm run knip`    | Detect unused files, dependencies, and exports                             |
+| `vp run dev`       | Start Web (`:2233`) and API (`:2222`) with root `.env.development`         |
+| `vp run web:dev`   | Start only the Next.js Web workspace                                       |
+| `vp run api:dev`   | Start only the Hono API workspace                                          |
+| `vp run build`     | Build the Web production bundle with root `.env.production`                |
+| `vp run api:start` | Start the API from TypeScript source with root `.env.production`           |
+| `vp run check`     | Run formatting, Oxlint, and type-aware TypeScript checks across workspaces |
+| `vp run test`      | Run all colocated Vitest unit test suites                                  |
+| `vp run knip`      | Detect unused files, dependencies, and exports                             |
 
 ## Environment configuration
 
@@ -42,14 +45,15 @@ Common workspace commands (run from the repository root):
 | `NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID` | Web         | WalletConnect Cloud project ID (32 hexadecimal characters)                      |
 | `NEXT_PUBLIC_API_BASE_URL`              | Web (opt.)  | Base URL for `/api` requests; defaults to same-origin `/api` when omitted       |
 | `API_PORT`                              | API         | HTTP listening port (`1`–`65535`)                                               |
-| `API_CORS_ORIGINS`                      | API         | Comma-separated allowed CORS origin URLs or `*`                                 |
+| `API_CORS_ORIGINS`                      | API         | Comma-separated HTTP(S) origins or a single `*` in development                  |
 | `API_SERVICE_NAME`                      | API (opt.)  | Service identifier attached to structured API logs                              |
 
 Environment rules:
 
 - Root `.env*` files are loaded via `dotenvx`; never create `.env*` files inside `apps/*` or `packages/*`. See [configuration sources](packages/config/README.md#configuration-sources).
 - `packages/config/src/env.ts` is the **only** file allowed to read `process.env` (enforced by Oxlint).
-- Static code configuration (such as supported chains, fallback RPC lists, and contract addresses) belongs in typed TypeScript config modules under `apps/web/src/shared/config/`, not in `.env*`.
+- Static code configuration, including supported chains, RPC fallback lists, and contract addresses, belongs in typed TypeScript config modules under `apps/web/src/shared/config/`, not in `.env*`. The `fallback` rule applies only to RPC fallback transport configuration, which stays in the static chain modules.
+- Production startup requires explicit HTTP(S) origins for `API_CORS_ORIGINS`. Use the Web origin without a path, credentials, query or fragment.
 
 ## Web architecture
 
@@ -64,12 +68,12 @@ Environment rules:
 
 ## API architecture
 
-`apps/api/src` separates server lifecycle, global Hono middleware, and feature modules (`controller -> schema / service`). Pure-frontend projects can leave `apps/api` dormant (`pnpm run web:dev`) or delete `apps/api` without breaking Web builds or pre-commit checks. See [apps/api/README.md](apps/api/README.md).
+`apps/api/src` separates server lifecycle, global Hono middleware, and feature modules (`controller -> schema / service`). Pure-frontend projects can leave `apps/api` dormant (`vp run web:dev`) or delete `apps/api` without breaking Web builds or pre-commit checks. See [apps/api/README.md](apps/api/README.md).
 
 ## Conventions and quality gates
 
 - **Concrete imports**: Import concrete file paths directly; never create `index.ts` barrel exports.
-- **Unified error contract**: Both Hono and Next.js `withResponse` return `{ success: false, error: { code, message, details? } }`, which `apiRequest` maps to `ApiRequestError`. Do not add local `try`/`catch` fallback masking in feature code.
+- **Unified error contract**: Both Hono and Next.js `withResponse` return `{ success: false, error: { code, message, details? } }`, which `apiRequest` maps to `ApiRequestError`. Do not add local `try`/`catch` masking in feature code.
 - **Colocated testing**: Place Vitest tests in `test/<name>.test.ts` beside pure functions, configs, stores, HTTP helpers, and API handlers (running in Node without browser rendering).
 - **Automated gates**: [Lefthook](lefthook.yml) and [Commitlint](commitlint.config.cjs) guard local commits; GitHub Actions runs [CI](.github/workflows/ci.yml) and [React Doctor](.github/workflows/react-doctor.yml) on pull requests and `main`.
 - **Agent rules**: AI coding agents must follow [AGENTS.md](AGENTS.md) and `.agents/skills/*`.

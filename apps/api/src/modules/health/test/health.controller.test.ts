@@ -42,9 +42,36 @@ describe('healthController', () => {
 
     expect(response.status).toBe(200)
     expect(response.headers.get('x-request-id')).not.toBe('invalid request id with spaces')
+    expect(response.headers.get('cache-control')).toBe('no-store')
     await expect(response.json()).resolves.toEqual({
       status: 'ok',
     })
+  })
+
+  it('reports readiness without caching the result', async () => {
+    const response = await honoApp.request('/api/health/ready')
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    await expect(response.json()).resolves.toEqual({ status: 'ready' })
+  })
+
+  it('withdraws readiness while keeping liveness during shutdown', async () => {
+    vi.resetModules()
+    const { honoApp: drainingApp } = await import('../../../app.ts')
+    const { healthService } = await import('../health.service.ts')
+
+    healthService.beginShutdown()
+    const readiness = await drainingApp.request('/api/health/ready')
+    const liveness = await drainingApp.request('/api/health')
+
+    expect(readiness.status).toBe(503)
+    expect(readiness.headers.get('cache-control')).toBe('no-store')
+    await expect(readiness.json()).resolves.toEqual({
+      success: false,
+      error: { code: 'SERVICE_UNAVAILABLE', message: 'Service unavailable' },
+    })
+    expect(liveness.status).toBe(200)
   })
 
   it('allows configured CORS origins and blocks unconfigured origins', async () => {

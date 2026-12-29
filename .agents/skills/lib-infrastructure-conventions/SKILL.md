@@ -40,7 +40,8 @@ For `errors/**`, `http/**`, `runtime/**`, and `web3/**`:
 
 ## Error Behavior
 
-1. Feature code must not add local `try`/`catch` blocks or hide failures with fallback success values.
+1. Feature code must not add local `try`/`catch` blocks to hide failures. The `fallback`
+   rule applies only to RPC fallback transports in static chain configuration.
 2. Expected business failures use the `BaseError` hierarchy (`needFix: false` only for client-safe names/messages, `publicData` for client-safe details).
 3. `withResponse` emits the unified `{ success: false, error: { code, message, details? } }` envelope, redacting unexpected or `needFix: true` failures as `INTERNAL_SERVER_ERROR` (HTTP 500) and logging diagnostics server-side.
 4. Retain `httpRequest` with its `@public` JSDoc tag and rule-specific React Doctor directive in `ky.ts`.

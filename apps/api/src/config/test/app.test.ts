@@ -23,20 +23,13 @@ describe('appConfig', () => {
     })
   })
 
-  it('accepts wildcard CORS origins in parseApiConfig', async () => {
-    const { parseApiConfig } = await import('config/api/server')
-    const config = parseApiConfig({
-      NEXT_PUBLIC_ENVIRONMENT: 'production',
-      API_PORT: '3333',
-      API_CORS_ORIGINS: '*',
-    })
+  it('rejects wildcard CORS origins during production startup', async () => {
+    vi.resetModules()
+    vi.stubEnv('NEXT_PUBLIC_ENVIRONMENT', 'production')
+    vi.stubEnv('API_PORT', '3333')
+    vi.stubEnv('API_CORS_ORIGINS', '*')
 
-    expect(config).toEqual({
-      environment: 'production',
-      port: 3333,
-      serviceName: undefined,
-      corsOrigins: '*',
-    })
+    await expect(import('../app.ts')).rejects.toThrow('Production requires explicit CORS origins')
   })
 
   it('rejects malformed CORS origins or ports', async () => {

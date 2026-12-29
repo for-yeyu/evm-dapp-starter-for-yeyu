@@ -28,18 +28,6 @@ const createTestApp = () => {
   app.get('/server-app-error', () => {
     throw new AppError(errorCode.internalServerError, 'Upstream failure')
   })
-  app.get('/http-400', () => {
-    throw new HTTPException(400, { message: 'Malformed JSON' })
-  })
-  app.get('/http-401', () => {
-    throw new HTTPException(401, { message: 'Missing bearer token' })
-  })
-  app.get('/http-403', () => {
-    throw new HTTPException(403, { message: 'Forbidden origin' })
-  })
-  app.get('/http-429', () => {
-    throw new HTTPException(429, { message: 'Slow down' })
-  })
   app.get('/unexpected', () => {
     throw new Error('secret database password')
   })
@@ -81,35 +69,28 @@ describe('error-response', () => {
     )
   })
 
-  it('maps client HTTPException statuses to standard public error codes', async () => {
+  it.each([
+    [400, 'BAD_REQUEST', 'Invalid request'],
+    [401, 'UNAUTHORIZED', 'Unauthorized'],
+    [403, 'FORBIDDEN', 'Forbidden'],
+    [404, 'NOT_FOUND', 'Not found'],
+    [405, 'METHOD_NOT_ALLOWED', 'Method not allowed'],
+    [409, 'CONFLICT', 'Conflict'],
+    [422, 'UNPROCESSABLE_ENTITY', 'Unprocessable entity'],
+    [429, 'TOO_MANY_REQUESTS', 'Too many requests'],
+    [503, 'SERVICE_UNAVAILABLE', 'Service unavailable'],
+  ] as const)('maps HTTPException %i to %s', async (status, code, message) => {
     const app = createTestApp()
-
-    const badRequest = await app.request('/http-400')
-    expect(badRequest.status).toBe(400)
-    await expect(badRequest.json()).resolves.toEqual({
-      success: false,
-      error: { code: 'BAD_REQUEST', message: 'Invalid request' },
+    app.get('/http-error', () => {
+      throw new HTTPException(status, { message: 'Internal details' })
     })
 
-    const unauthorized = await app.request('/http-401')
-    expect(unauthorized.status).toBe(401)
-    await expect(unauthorized.json()).resolves.toEqual({
-      success: false,
-      error: { code: 'UNAUTHORIZED', message: 'Unauthorized' },
-    })
+    const response = await app.request('/http-error')
 
-    const forbidden = await app.request('/http-403')
-    expect(forbidden.status).toBe(403)
-    await expect(forbidden.json()).resolves.toEqual({
+    expect(response.status).toBe(status)
+    await expect(response.json()).resolves.toEqual({
       success: false,
-      error: { code: 'FORBIDDEN', message: 'Forbidden' },
-    })
-
-    const rateLimited = await app.request('/http-429')
-    expect(rateLimited.status).toBe(429)
-    await expect(rateLimited.json()).resolves.toEqual({
-      success: false,
-      error: { code: 'TOO_MANY_REQUESTS', message: 'Too many requests' },
+      error: { code, message },
     })
   })
 

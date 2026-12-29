@@ -20,6 +20,10 @@ apps/web/src/widgets/<widget>/
   <child-piece>.tsx    # Optional focused kebab-case subcomponents
 ```
 
+The `app-providers` widget is the application-level composition boundary for React
+Query, Wagmi, RainbowKit, global handlers, and other framework providers that need to
+compose domain capabilities.
+
 ## Usage rules
 
 1. Put a UI block in `src/widgets` only when it is a **page-level or cross-domain layout block** that composes controls or state from one or more domains (for example, a `Header` composing wallet connection and network selection).

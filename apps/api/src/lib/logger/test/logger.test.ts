@@ -11,7 +11,7 @@ describe('logger', () => {
     vi.stubEnv('NEXT_PUBLIC_ENVIRONMENT', 'production')
     vi.stubEnv('API_PORT', '3333')
     vi.stubEnv('API_SERVICE_NAME', 'evm-dapp-api')
-    vi.stubEnv('API_CORS_ORIGINS', '*')
+    vi.stubEnv('API_CORS_ORIGINS', 'https://app.example.com')
 
     const { logger } = await import('../logger.ts')
 
