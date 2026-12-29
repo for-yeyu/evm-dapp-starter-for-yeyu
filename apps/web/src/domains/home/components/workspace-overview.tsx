@@ -3,20 +3,20 @@ import { Boxes } from 'lucide-react'
 
 const workspaces = [
   {
-    name: 'apps/web',
+    name: '@repo/web',
     entry: 'src/app/layout.tsx · src/app/(home)/page.tsx',
     summary:
       'Next.js App Router frontend with React UI, RainbowKit wallet connection, wagmi/viem hooks, and domain-colocated modules.',
   },
   {
-    name: 'apps/api',
+    name: '@repo/api',
     entry: 'src/server.ts · src/app.ts',
     summary:
       'Standalone Hono HTTP service under /api with Pino structured logs, Zod validation, and graceful shutdown. Can stay dormant or be removed for pure-frontend apps.',
   },
   {
-    name: 'packages/config',
-    entry: 'config/web/client · config/web/server · config/api/server',
+    name: '@repo/config',
+    entry: '@repo/config/web/client · @repo/config/web/server · @repo/config/api/server',
     summary:
       'Centralized environment boundary where src/env.ts is the sole process.env reader, backed by startup Zod validation and browser-safe public exports.',
   },

@@ -7,11 +7,11 @@ viem, Hono, Turborepo, and Vite Plus.
 
 ## Workspaces
 
-| Workspace                                    | Entry points                                                  | Responsibility                                                            |
-| -------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [apps/web](apps/web/src/app/README.md)       | `src/app/layout.tsx`, `src/app/**/page.tsx`                   | Next.js App Router UI, wallet connection, chain interactions and domains  |
-| [apps/api](apps/api/README.md)               | `src/server.ts`, `src/app.ts`                                 | Standalone Hono HTTP API under `/api` with structured logs and validation |
-| [packages/config](packages/config/README.md) | `config/web/client`, `config/web/server`, `config/api/server` | Single `process.env` reader and startup Zod validation for each runtime   |
+| Workspace                                 | Entry points                                                                    | Responsibility                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [@repo/web](apps/web/src/app/README.md)   | `src/app/layout.tsx`, `src/app/**/page.tsx`                                     | Next.js App Router UI, wallet connection, chain interactions and domains  |
+| [@repo/api](apps/api/README.md)           | `src/server.ts`, `src/app.ts`                                                   | Standalone Hono HTTP API under `/api` with structured logs and validation |
+| [@repo/config](packages/config/README.md) | `@repo/config/web/client`, `@repo/config/web/server`, `@repo/config/api/server` | Single `process.env` reader and startup Zod validation for each runtime   |
 
 ## Quick start
 

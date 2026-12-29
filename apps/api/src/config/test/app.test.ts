@@ -33,7 +33,7 @@ describe('appConfig', () => {
   })
 
   it('rejects malformed CORS origins or ports', async () => {
-    const { parseApiConfig } = await import('config/api/server')
+    const { parseApiConfig } = await import('@repo/config/api/server')
 
     expect(() =>
       parseApiConfig({

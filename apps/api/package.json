@@ -1,5 +1,5 @@
 {
-  "name": "api",
+  "name": "@repo/api",
   "private": true,
   "type": "module",
   "exports": {
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.19.9",
-    "config": "workspace:*",
+    "@repo/config": "workspace:*",
     "hono": "^5.0.6",
     "pino": "^10.4.0",
     "zod": "catalog:"

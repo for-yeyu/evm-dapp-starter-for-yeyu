@@ -1,1 +1,1 @@
-import 'config/api/server'
+import '@repo/config/api/server'

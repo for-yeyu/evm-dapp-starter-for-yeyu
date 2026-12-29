@@ -2,8 +2,8 @@
 
 `src/shared/config` exposes typed, browser-safe runtime configuration to domains,
 widgets, and shared infrastructure. Environment-backed settings are validated at
-Next.js startup/build by `import 'config/web/server'` in [next.config.ts](../../../next.config.ts)
-and read at runtime from `config/web/client`.
+Next.js startup/build by `import '@repo/config/web/server'` in [next.config.ts](../../../next.config.ts)
+and read at runtime from `@repo/config/web/client`.
 
 ## Modules by concern
 

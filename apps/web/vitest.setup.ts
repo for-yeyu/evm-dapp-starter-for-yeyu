@@ -1,1 +1,1 @@
-import 'config/web/server'
+import '@repo/config/web/server'

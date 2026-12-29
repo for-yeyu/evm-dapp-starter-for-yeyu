@@ -33,7 +33,7 @@ apps/api/src/
   server.ts                # Node.js server entrypoint and graceful shutdown
   app.ts                   # Hono<AppEnv> instance, global middleware, controller mounting
   config/
-    app.ts                 # Validated runtime config imported from config/api/server
+    app.ts                 # Validated runtime config imported from @repo/config/api/server
   lib/
     logger/
       logger.ts            # Pino logger (JSON in production, pino-pretty in development)

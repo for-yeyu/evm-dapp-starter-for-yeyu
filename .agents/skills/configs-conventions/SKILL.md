@@ -30,8 +30,8 @@ apps/web/src/shared/config/
 1. `packages/config/src/env.ts` is the **only** source file in the repository permitted to read `process.env` (enforced by oxlint `no-restricted-properties`). Never read `process.env.*` directly in `apps/web`, `apps/api`, or other `packages/config` modules.
 2. Root `.env*` files (`.env.development`, `.env.production`, and optional `*.local` overrides) are injected at the monorepo root via `dotenvx` and forwarded by `turbo.json` (`passThroughEnv` / `env`). Never add `.env*` files or symlinks inside `apps/*`.
 3. Zod schemas execute only in server entries (`packages/config/src/web/server.ts` and `packages/config/src/api/server.ts`); `zod` must never be reachable from browser-side imports.
-4. `apps/web/next.config.ts` imports `'config/web/server'` to validate Web env vars at startup/build.
-5. Browser-safe runtime modules under `apps/web/src/shared/config/**` read from `'config/web/client'` and narrow values with TypeScript types; Hono modules import from `apps/api/src/config/app.ts` (`'config/api/server'`).
+4. `apps/web/next.config.ts` imports `'@repo/config/web/server'` to validate Web env vars at startup/build.
+5. Browser-safe runtime modules under `apps/web/src/shared/config/**` read from `'@repo/config/web/client'` and narrow values with TypeScript types; Hono modules import from `apps/api/src/config/app.ts` (`'@repo/config/api/server'`).
 6. Keep app identity and wallet provider metadata together in `app.ts`; split other runtime config by concern (such as `chains.ts`).
 7. Do not add an empty `server.ts` in `apps/web/src/shared/config`; create one with `import 'server-only'` only if Next.js server code genuinely requires a Web-only secret.
 8. `apps/web/src/shared/config/**` must never import from `apps/web/src/domains/**`.
@@ -46,8 +46,8 @@ apps/web/src/shared/config/
 
 ## Review Checklist
 
-- `zod` is not reachable from `config/web/client` or `apps/web/src/shared/config/**`.
-- `apps/web/next.config.ts` imports `'config/web/server'`.
+- `zod` is not reachable from `@repo/config/web/client` or `apps/web/src/shared/config/**`.
+- `apps/web/next.config.ts` imports `'@repo/config/web/server'`.
 - Config modules stay domain-agnostic and do not import from `src/domains`.
 - Colocated tests in `test/*.test.ts` cover added config modules.
 

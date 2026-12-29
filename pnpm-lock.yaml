@@ -287,7 +287,7 @@ importers:
       '@hono/node-server':
         specifier: ^1.19.9
         version: 1.19.20(hono@5.0.6)
-      config:
+      '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
       hono:
@@ -318,6 +318,9 @@ importers:
       '@rainbow-me/rainbowkit':
         specifier: ^2.2.11
         version: 2.2.11(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2)(viem@2.58.15(typescript@7.1.2)(zod@4.6.7))(wagmi@3.7.12(@tanstack/query-core@5.108.10)(@tanstack/react-query@5.108.10(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)(typescript@7.1.2)(viem@2.58.15(typescript@7.1.2)(zod@4.6.7)))
+      '@repo/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@tailwindcss/postcss':
         specifier: ^4.3.5
         version: 4.3.5
@@ -339,9 +342,6 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
-      config:
-        specifier: workspace:*
-        version: link:../../packages/config
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0

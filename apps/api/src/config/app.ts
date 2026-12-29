@@ -1,4 +1,4 @@
-import { apiConfig } from 'config/api/server'
+import { apiConfig } from '@repo/config/api/server'
 
 export const appConfig = {
   environment: apiConfig.environment,

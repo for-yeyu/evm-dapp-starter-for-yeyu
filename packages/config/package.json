@@ -1,5 +1,5 @@
 {
-  "name": "config",
+  "name": "@repo/config",
   "private": true,
   "type": "module",
   "exports": {

@@ -1,4 +1,4 @@
-import { webConfig } from 'config/web/client'
+import { webConfig } from '@repo/config/web/client'
 
 export const appConfig = {
   appName: webConfig.appName,

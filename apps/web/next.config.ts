@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next'
-import 'config/web/server'
+import '@repo/config/web/server'
 
 const config: NextConfig = {
   reactCompiler: true,
@@ -8,7 +8,7 @@ const config: NextConfig = {
     optimizePackageImports: ['lucide-react'],
   },
   typedRoutes: true,
-  transpilePackages: ['config'],
+  transpilePackages: ['@repo/config'],
 }
 
 export default config

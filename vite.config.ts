@@ -2,7 +2,8 @@ import { defineConfig } from 'vite-plus'
 
 const webBoundaries = [
   {
-    regex: '^(config/(api|web)/server$|api(/|$))|(^|/)(apps/api|api/src|packages/config/src)/',
+    regex:
+      '^@repo/(config/(api|web)/server$|api(/|$))|(^|/)(apps/api|api/src|packages/config/src)/',
     message: 'Use the public Web configuration and access the API over HTTP.',
   },
 ]
@@ -98,7 +99,8 @@ export default defineConfig({
             {
               patterns: [
                 {
-                  regex: '^(config/web/|web(/|$))|(^|/)(apps/web|web/src|packages/config/src/web)/',
+                  regex:
+                    '^@repo/(config/web/|web(/|$))|(^|/)(apps/web|web/src|packages/config/src/web)/',
                   message: 'Keep the API independent of the Web application and its configuration.',
                 },
               ],

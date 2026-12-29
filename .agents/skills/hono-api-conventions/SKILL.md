@@ -16,7 +16,7 @@ apps/api/src/
   server.ts                # Node.js listener and SIGINT/SIGTERM graceful shutdown
   app.ts                   # Hono<AppEnv> assembly, global middleware, controller mounting
   config/
-    app.ts                 # Validated runtime config from config/api/server
+    app.ts                 # Validated runtime config from @repo/config/api/server
   lib/
     logger/
       logger.ts            # Pino logger (JSON in prod, pino-pretty in dev)

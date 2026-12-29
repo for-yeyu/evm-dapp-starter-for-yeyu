@@ -6,11 +6,11 @@ entries from this package.
 
 ## Package exports
 
-| Export              | Target consumer                                             | Responsibility                                                                    |
-| ------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `config/web/client` | `apps/web/src/shared/config/*`                              | Browser-safe public Web configuration with lightweight runtime narrowing (no Zod) |
-| `config/web/server` | `apps/web/next.config.ts` and `apps/web/vitest.setup.ts`    | Startup/build Zod validation for Web environment variables                        |
-| `config/api/server` | `apps/api/src/config/app.ts` and `apps/api/vitest.setup.ts` | Startup Zod validation for API environment variables                              |
+| Export                    | Target consumer                                             | Responsibility                                                                    |
+| ------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `@repo/config/web/client` | `apps/web/src/shared/config/*`                              | Browser-safe public Web configuration with lightweight runtime narrowing (no Zod) |
+| `@repo/config/web/server` | `apps/web/next.config.ts` and `apps/web/vitest.setup.ts`    | Startup/build Zod validation for Web environment variables                        |
+| `@repo/config/api/server` | `apps/api/src/config/app.ts` and `apps/api/vitest.setup.ts` | Startup Zod validation for API environment variables                              |
 
 ## Internal structure
 
